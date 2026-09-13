@@ -15,3 +15,13 @@ MonoBehaviour:
   baseBlockInfo:
     DisplayName: Ship Block
     BaseCost: 100
+  weaponEntries:
+  - CatalogId: 0
+    DisplayName: RailGun
+    WeaponType: 2
+    WeaponLevel: 0
+    BaseCost: 250
+    MinimumTier: 0
+  upgradeEntries: []
+  progressionTiers: []
+  Seed: 0
