@@ -1,3 +1,4 @@
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -41,7 +42,8 @@ public class ShopController : MonoBehaviour
 
     private ShopItemOption[] shopItemOptions;
 
-    private ShopOfferGenerator _shopOfferGenerator = new ShopOfferGenerator(ShopCatalog.CreateSnapshot());
+    [SerializeField] private ShopCatalog shopCatalog;
+    private ShopOfferGenerator _shopOfferGenerator;
 
     private int _gameLevel = 0;
 
@@ -56,6 +58,15 @@ public class ShopController : MonoBehaviour
         {
             Debug.LogError("BuildManager is not assigned.");
             return;
+        }
+
+        if (shopCatalog != null)
+        {
+            _shopOfferGenerator = new ShopOfferGenerator(Instantiate(shopCatalog));
+        }
+        else
+        {
+            Debug.LogError("ShopCatalog is not assigned.");
         }
     }
 

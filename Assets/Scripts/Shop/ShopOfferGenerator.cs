@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class ShopOfferGenerator
 {
+    private ShopCatalog shopCatalog;
     Dictionary<int, int> weaponLevelByGameLevel = new()
     {
         { 0, 1 },
@@ -17,6 +18,12 @@ public class ShopOfferGenerator
         { 9, 5 },
         { 10, 5 }
     };
+
+    public ShopOfferGenerator(ShopCatalog shopCatalog)
+    {
+        this.shopCatalog = shopCatalog;
+    }
+
     public ShopItemOption[] GenerateOffers(int level, int seed)
     {
         ShopItemOption[] offers = new ShopItemOption[3];
