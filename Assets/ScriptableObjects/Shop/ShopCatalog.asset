@@ -17,11 +17,30 @@ MonoBehaviour:
     BaseCost: 100
   weaponEntries:
   - CatalogId: 0
-    DisplayName: RailGun
-    WeaponType: 2
+    DisplayName: Cannon
+    WeaponType: 0
     WeaponLevel: 0
     BaseCost: 250
     MinimumTier: 0
-  upgradeEntries: []
-  progressionTiers: []
-  Seed: 0
+  - CatalogId: 1
+    DisplayName: RocketGun
+    WeaponType: 1
+    WeaponLevel: 5
+    BaseCost: 3000
+    MinimumTier: 5
+  - CatalogId: 2
+    DisplayName: RailGun
+    WeaponType: 2
+    WeaponLevel: 7
+    BaseCost: 5000
+    MinimumTier: 0
+  upgradeEntries:
+  - CatalogId: 0
+    DisplayName: Test
+    Cost: 1000
+  progressionTiers:
+  - MinimumGameLevel: 0
+    MaximumWeaponLevel: 0
+    CostMultiplier: 1
+    UpgradeProbability: 0.5
+  Seed: 123
