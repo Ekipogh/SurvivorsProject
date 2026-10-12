@@ -1,4 +1,3 @@
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -19,6 +18,7 @@ public enum WeaponType
 [System.Serializable]
 public class ShopItemOption
 {
+    public int? CatalogId;
     public ShopItemType ItemType;
     public string DisplayName;
     public float Cost;
@@ -44,6 +44,7 @@ public class ShopController : MonoBehaviour
 
     [SerializeField] private ShopCatalog shopCatalog;
     private ShopOfferGenerator _shopOfferGenerator;
+    private ShopCatalogSnapshot _snapshot;
 
     private int _gameLevel = 0;
 
@@ -60,14 +61,6 @@ public class ShopController : MonoBehaviour
             return;
         }
 
-        if (shopCatalog != null)
-        {
-            _shopOfferGenerator = new ShopOfferGenerator(Instantiate(shopCatalog));
-        }
-        else
-        {
-            Debug.LogError("ShopCatalog is not assigned.");
-        }
     }
 
     void Update()
@@ -163,6 +156,8 @@ public class ShopController : MonoBehaviour
 
     void OnShopButtonClicked(int buttonIndex)
     {
+        if (shopItemOptions == null || buttonIndex < 0 || buttonIndex >= shopItemOptions.Length ||
+            player == null || !shopItemOptions[buttonIndex].IsPurchasable) return;
         float shopOptionCost = shopItemOptions[buttonIndex].Cost;
         if (!player.CanAfford(shopOptionCost))
         {
@@ -203,7 +198,7 @@ public class ShopController : MonoBehaviour
             bool canAfford = player.CanAfford(itemCost);
             if (i < _shopButtons.Length && _shopButtons[i] != null)
             {
-                _shopButtons[i].SetEnabled(canAfford);
+                _shopButtons[i].SetEnabled(shopItemOptions[i].IsPurchasable && canAfford);
             }
         }
     }
@@ -220,19 +215,31 @@ public class ShopController : MonoBehaviour
             if (i < _shopButtons.Length && _shopButtons[i] != null)
             {
                 // change button label to show the cost and name of the item
-                _shopButtons[i].Q<Label>().text = $"{shopItemOptions[i].DisplayName} - {shopItemOptions[i].Cost} pts";
+                var offer = shopItemOptions[i];
+                var label = _shopButtons[i].Q<Label>();
+                string level = offer.ItemType == ShopItemType.Weapon && offer.CatalogId.HasValue ? $" Lv {offer.WeaponLevel}" : "";
+                string reason = offer.IsPurchasable ? "" : $" — {offer.DisabledReason}";
+                if (label != null) label.text = $"{offer.DisplayName}{level} - {offer.Cost} pts{reason}";
             }
         }
     }
 
     private void GenerateShopOffers()
     {
-        shopItemOptions = _shopOfferGenerator.GenerateOffers(_gameLevel, Random.Range(0, 10000));
+        if (_shopOfferGenerator == null)
+        {
+            if (shopCatalog == null) Debug.LogWarning("ShopCatalog is not assigned; using fallback configuration.", this);
+            _snapshot = shopCatalog != null ? shopCatalog.CreateSnapshot() : ShopCatalogSnapshot.CreateFallback();
+            _shopOfferGenerator = new ShopOfferGenerator(_snapshot);
+        }
+        shopItemOptions = _shopOfferGenerator.GenerateOffers(_gameLevel, _snapshot.Seed);
     }
 
     public void OnBuildStageEntered(int gameLevel)
     {
         _gameLevel = gameLevel;
         GenerateShopOffers();
+        UpdateShopButtonAffordability();
+        UpdateShopButtonInfo();
     }
 }

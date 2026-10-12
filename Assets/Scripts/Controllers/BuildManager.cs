@@ -11,8 +11,8 @@ public class BuildManager : MonoBehaviour
 
     public void EnableBuildingMode(bool enable)
     {
+        if (enable) shopController.OnBuildStageEntered(enemyController.GetCompletedBattleCount());
         shopController.MakeShopUIVisible(enable);
-        shopController.OnBuildStageEntered(enemyController.GetCompletedBattleCount());
 
         gameUI.gameObject.SetActive(!enable);
         player.SetControlEnabled(!enable);
@@ -28,6 +28,8 @@ public class BuildManager : MonoBehaviour
 
     public void PurchaseShopItem(ShopItemOption itemOption)
     {
+        if (itemOption == null || !itemOption.IsPurchasable) return;
+
         // Disable shop UI
         shopController.MakeShopUIVisible(false);
         switch (itemOption.ItemType)
