@@ -47,7 +47,7 @@ public class BuildManager : MonoBehaviour
                     return;
                 }
                 Debug.Log($"Purchasing weapon stub: {itemOption.DisplayName} (ID {itemOption.CatalogId}, Lv {itemOption.WeaponLevel})");
-                shopController.MakeShopUIVisible(true);
+                OnBlockPlaced();  // Borrowing end block placement logic to mock weapon purchase
                 break;
             case ShopItemType.ShipBlock:
                 shopController.MakeShopUIVisible(false);
