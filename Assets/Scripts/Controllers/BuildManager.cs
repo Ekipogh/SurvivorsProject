@@ -28,18 +28,29 @@ public class BuildManager : MonoBehaviour
 
     public void PurchaseShopItem(ShopItemOption itemOption)
     {
-        if (itemOption == null || !itemOption.IsPurchasable) return;
+        if (itemOption == null || !itemOption.IsPurchasable)
+        {
+            return;
+        }
+        if (player == null || !player.CanAfford(itemOption.Cost))
+        {
+            Debug.Log("Not enough points to purchase the item.");
+            return;
+        }
 
-        // Disable shop UI
-        shopController.MakeShopUIVisible(false);
         switch (itemOption.ItemType)
         {
             case ShopItemType.Weapon:
-                // Implement weapon purchase logic
-                Debug.Log("Purchasing Weapon");
+                if (!player.TrySpendPoints(itemOption.Cost))
+                {
+                    Debug.Log("Not enough points to purchase the weapon.");
+                    return;
+                }
+                Debug.Log($"Purchasing weapon stub: {itemOption.DisplayName} (ID {itemOption.CatalogId}, Lv {itemOption.WeaponLevel})");
+                shopController.MakeShopUIVisible(true);
                 break;
             case ShopItemType.ShipBlock:
-                // Implement ship block purchase logic
+                shopController.MakeShopUIVisible(false);
                 Debug.Log("Purchasing Ship Block");
                 shipBuilder.BeginPlacingBlock(itemOption.Cost);
                 break;

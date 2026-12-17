@@ -17,70 +17,38 @@ MonoBehaviour:
     BaseCost: 100
   weaponEntries:
   - CatalogId: 0
-    DisplayName: Cannon
+    DisplayName: Basic Cannon
     WeaponType: 0
-    WeaponLevel: 0
-    BaseCost: 250
+    WeaponLevel: 1
+    BaseCost: 300
     MinimumTier: 0
   - CatalogId: 1
-    DisplayName: RocketGun
+    DisplayName: Rocketgun
     WeaponType: 1
-    WeaponLevel: 5
-    BaseCost: 3000
-    MinimumTier: 5
+    WeaponLevel: 2
+    BaseCost: 700
+    MinimumTier: 1
   - CatalogId: 2
-    DisplayName: RailGun
+    DisplayName: Railgun
     WeaponType: 2
-    WeaponLevel: 7
-    BaseCost: 5000
-    MinimumTier: 0
+    WeaponLevel: 3
+    BaseCost: 1300
+    MinimumTier: 2
   upgradeEntries:
-  - CatalogId: 0
+  - CatalogId: 3
     DisplayName: Test
     Cost: 1000
   progressionTiers:
   - MinimumGameLevel: 0
-    MaximumWeaponLevel: 0
-    CostMultiplier: 1
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 1
     MaximumWeaponLevel: 1
     CostMultiplier: 1
-    UpgradeProbability: 0.5
+    UpgradeProbability: 0
   - MinimumGameLevel: 2
     MaximumWeaponLevel: 2
-    CostMultiplier: 2
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 3
-    MaximumWeaponLevel: 2
-    CostMultiplier: 2
-    UpgradeProbability: 0.5
+    CostMultiplier: 1
+    UpgradeProbability: 0
   - MinimumGameLevel: 4
     MaximumWeaponLevel: 3
-    CostMultiplier: 3
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 5
-    MaximumWeaponLevel: 3
-    CostMultiplier: 4
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 6
-    MaximumWeaponLevel: 4
-    CostMultiplier: 5
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 7
-    MaximumWeaponLevel: 4
-    CostMultiplier: 7
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 8
-    MaximumWeaponLevel: 5
-    CostMultiplier: 9
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 9
-    MaximumWeaponLevel: 5
-    CostMultiplier: 10
-    UpgradeProbability: 0.5
-  - MinimumGameLevel: 10
-    MaximumWeaponLevel: 5
-    CostMultiplier: 12
-    UpgradeProbability: 0.5
+    CostMultiplier: 1
+    UpgradeProbability: 0
   Seed: 123

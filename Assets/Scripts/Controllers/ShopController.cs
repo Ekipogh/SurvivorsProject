@@ -31,6 +31,7 @@ public class ShopItemOption
 public class ShopController : MonoBehaviour
 {
     [SerializeField] private UIDocument shopUI;
+    private Label _pointsLabel;
     private Button _optionA;
     private Button _optionB;
     private Button _optionC;
@@ -106,6 +107,7 @@ public class ShopController : MonoBehaviour
 
         UnbindButtons();
 
+        _pointsLabel = root.Q<Label>("ShopPoints");
         _optionA = root.Q<Button>("ShopOptionA");
         _optionB = root.Q<Button>("ShopOptionB");
         _optionC = root.Q<Button>("ShopOptionC");
@@ -123,6 +125,7 @@ public class ShopController : MonoBehaviour
         _boundRoot = root;
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
+        UpdatePointsDisplay();
         Debug.Log("ShopController bound shop option click events.");
     }
 
@@ -132,6 +135,7 @@ public class ShopController : MonoBehaviour
         if (_optionB != null) _optionB.clicked -= OnOptionBClicked;
         if (_optionC != null) _optionC.clicked -= OnOptionCClicked;
 
+        _pointsLabel = null;
         _optionA = null;
         _optionB = null;
         _optionC = null;
@@ -167,6 +171,7 @@ public class ShopController : MonoBehaviour
         buildManager.PurchaseShopItem(shopItemOptions[buttonIndex]);
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
+        UpdatePointsDisplay();
     }
 
     public void MakeShopUIVisible(bool visible)
@@ -183,6 +188,7 @@ public class ShopController : MonoBehaviour
         BindButtons();
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
+        UpdatePointsDisplay();
     }
 
     private void UpdateShopButtonAffordability()
@@ -218,10 +224,23 @@ public class ShopController : MonoBehaviour
                 var offer = shopItemOptions[i];
                 var label = _shopButtons[i].Q<Label>();
                 string level = offer.ItemType == ShopItemType.Weapon && offer.CatalogId.HasValue ? $" Lv {offer.WeaponLevel}" : "";
-                string reason = offer.IsPurchasable ? "" : $" — {offer.DisabledReason}";
+                string reason = offer.IsPurchasable ? "" : $" - {offer.DisabledReason}";
                 if (label != null) label.text = $"{offer.DisplayName}{level} - {offer.Cost} pts{reason}";
             }
         }
+    }
+
+    private void UpdatePointsDisplay()
+    {
+        if (_pointsLabel == null)
+        {
+            return;
+        }
+
+        float points = player != null && player.PlayerStatsData != null
+            ? player.PlayerStatsData.CurrentPoints
+            : 0;
+        _pointsLabel.text = $"Points: {points}";
     }
 
     private void GenerateShopOffers()
@@ -241,5 +260,6 @@ public class ShopController : MonoBehaviour
         GenerateShopOffers();
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
+        UpdatePointsDisplay();
     }
 }
