@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -17,7 +19,7 @@ public class Player : GameCharacter
 
     public PlayerStats PlayerStatsData;
 
-    public List<Weapon> Weapons = new();
+    [SerializeField] private Transform blocksParent;
 
     public Rigidbody2D Rb
     {
@@ -168,9 +170,12 @@ public class Player : GameCharacter
 
     public void UpdateEnemyList(List<Enemy> enemyList)
     {
-        foreach (Weapon weapon in Weapons)
+        foreach (Transform child in blocksParent)
         {
-            weapon.EnemyList = enemyList;
+            if (child.TryGetComponent(out ShipBlock block))
+            {
+                block.UpdateWeapon(enemyList);
+            }
         }
     }
 

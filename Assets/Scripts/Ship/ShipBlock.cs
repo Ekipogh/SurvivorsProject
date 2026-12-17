@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ShipBlock : MonoBehaviour
@@ -27,5 +28,15 @@ public class ShipBlock : MonoBehaviour
         weapon.transform.SetParent(weaponMountPoint, false);
         weapon.transform.localPosition = Vector3.zero;
         return true;
+    }
+
+    public Vector3 MountPosition() => weaponMountPoint.position;
+
+    public void UpdateWeapon(List<Enemy> enemies)
+    {
+        if (HasWeaponMounted)
+        {
+            MountedWeapon.EnemyList = enemies;
+        }
     }
 }

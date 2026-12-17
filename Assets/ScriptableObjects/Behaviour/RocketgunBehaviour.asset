@@ -10,6 +10,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5ae54288cddb146438cc096d8058055c, type: 3}
-  m_Name: SimpleRocketBehavior
-  m_EditorClassIdentifier: Assembly-CSharp::SimpleRocketBehavior
+  m_Name: RocketgunBehaviour
+  m_EditorClassIdentifier: Assembly-CSharp::RocketgunBehaviour
   RocketPrefab: {fileID: 3422518159979349821, guid: 064af40a48d6ff34ba60d8bf2df10f8a, type: 3}

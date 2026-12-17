@@ -206,7 +206,7 @@ public class EnemyController : MonoBehaviour
     void Update()
     {
         // clear dead enemies from the list
-        List<Enemy> deadEnemies = new List<Enemy>();
+        List<Enemy> deadEnemies = new();
         foreach (Enemy enemy in _enemies)
         {
             if (enemy.IsDead())

@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7cc38ecca50d38d4b91d2e3185d29999, type: 3}
-  m_Name: SimpleHitscanBehavior
-  m_EditorClassIdentifier: Assembly-CSharp::SimpleHitscanBehavior
-  range: 100
-  damage: 50
+  m_Name: RailgunBehaviour
+  m_EditorClassIdentifier: Assembly-CSharp::RailgunBehaviour
+  tracerSprite: {fileID: 21300000, guid: ea73e5a3ed1366a428c2ee096381f77e, type: 3}
+  tracerMaterial: {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}

@@ -7,6 +7,7 @@ public class ShipBuilder : MonoBehaviour
     [SerializeField] private GameObject baseBlockPrefab;
     [SerializeField] private GameObject baseBlockPreviewPrefab;
     [SerializeField] private BuildManager buildManager;
+    [SerializeField] private Weapon initialWeaponPrefab;
 
     private bool _isBuildingMode;
     private bool _isPlacingBlock;
@@ -16,8 +17,11 @@ public class ShipBuilder : MonoBehaviour
 
     private GameObject _currentPreviewBlock;
 
+    private Transform playerBlocksParent;
+
     void Start()
     {
+        playerBlocksParent = player.transform.Find("Blocks");
         InitShip();
         InitPreviewBlock();
     }
@@ -53,7 +57,10 @@ public class ShipBuilder : MonoBehaviour
             Debug.LogWarning("Ship already initialized.");
             return;
         }
-        CreateBlock(Vector2Int.zero, applyHealthBonus: false);
+        ShipBlock block = CreateBlock(Vector2Int.zero, applyHealthBonus: false);
+        // Add initial Cannon
+        Weapon initialWeapon = Instantiate<Weapon>(initialWeaponPrefab);
+        block.TryMountWeapon(initialWeapon);
     }
 
     private void InitPreviewBlock()
@@ -90,6 +97,7 @@ public class ShipBuilder : MonoBehaviour
     {
         GameObject newBlock = Instantiate(baseBlockPrefab, player.transform);
         newBlock.transform.localPosition = new Vector3(gridPosition.x, gridPosition.y, 0);
+        newBlock.transform.parent = playerBlocksParent;
         ShipBlock shipBlockComponent = newBlock.GetComponent<ShipBlock>();
         shipBlockComponent.Initialize(gridPosition);
         shipBlocks.Add(gridPosition, shipBlockComponent);
