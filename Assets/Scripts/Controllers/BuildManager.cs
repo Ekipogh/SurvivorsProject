@@ -7,9 +7,13 @@ public class BuildManager : MonoBehaviour
     [SerializeField] private ShipBuilder shipBuilder;
     [SerializeField] private Player player;
     [SerializeField] private GameStageManager gameStageManager;
+    [SerializeField] private EnemyController enemyController;
+
     public void EnableBuildingMode(bool enable)
     {
+        if (enable) shopController.OnBuildStageEntered(enemyController.GetCompletedBattleCount());
         shopController.MakeShopUIVisible(enable);
+
         gameUI.gameObject.SetActive(!enable);
         player.SetControlEnabled(!enable);
         if (enable)
@@ -24,16 +28,29 @@ public class BuildManager : MonoBehaviour
 
     public void PurchaseShopItem(ShopItemOption itemOption)
     {
-        // Disable shop UI
-        shopController.MakeShopUIVisible(false);
+        if (itemOption == null || !itemOption.IsPurchasable)
+        {
+            return;
+        }
+        if (player == null || !player.CanAfford(itemOption.Cost))
+        {
+            Debug.Log("Not enough points to purchase the item.");
+            return;
+        }
+
         switch (itemOption.ItemType)
         {
             case ShopItemType.Weapon:
-                // Implement weapon purchase logic
-                Debug.Log("Purchasing Weapon");
+                if (!player.TrySpendPoints(itemOption.Cost))
+                {
+                    Debug.Log("Not enough points to purchase the weapon.");
+                    return;
+                }
+                Debug.Log($"Purchasing weapon stub: {itemOption.DisplayName} (ID {itemOption.CatalogId}, Lv {itemOption.WeaponLevel})");
+                OnBlockPlaced();  // Borrowing end block placement logic to mock weapon purchase
                 break;
             case ShopItemType.ShipBlock:
-                // Implement ship block purchase logic
+                shopController.MakeShopUIVisible(false);
                 Debug.Log("Purchasing Ship Block");
                 shipBuilder.BeginPlacingBlock(itemOption.Cost);
                 break;

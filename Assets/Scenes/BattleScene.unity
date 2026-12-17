@@ -58790,6 +58790,7 @@ MonoBehaviour:
   shipBuilder: {fileID: 2137269315}
   player: {fileID: 4627736573909668591}
   gameStageManager: {fileID: 2117883917}
+  enemyController: {fileID: 1888124744}
 --- !u!1 &957120572
 GameObject:
   m_ObjectHideFlags: 0
@@ -59069,16 +59070,7 @@ MonoBehaviour:
   shopUI: {fileID: 998460770}
   buildManager: {fileID: 919072756}
   player: {fileID: 4627736573909668591}
-  shopItemOptions:
-  - ItemType: 1
-    DisplayName: Base Ship Block
-    Cost: 250
-  - ItemType: 1
-    DisplayName: Base Ship Block
-    Cost: 2500
-  - ItemType: 1
-    DisplayName: Base Ship Block
-    Cost: 25000
+  shopCatalog: {fileID: 11400000, guid: ccb4c878ecff84d968cf055d6a76bd40, type: 2}
 --- !u!1 &1805260490
 GameObject:
   m_ObjectHideFlags: 0

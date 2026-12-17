@@ -3,6 +3,7 @@
     <ui:VisualElement name="BuildShop" class="shop-screen">
         <ui:VisualElement class="shop-panel">
             <ui:Label text="Shop" name="ShopTitle" class="shop-title"/>
+            <ui:Label text="Points: 0" name="ShopPoints" class="shop-points"/>
             <ui:Label text="Choose a base block to expand your ship." name="ShopSubtitle" class="shop-subtitle"/>
             <ui:VisualElement name="ShopOptions" class="shop-options">
                 <ui:Button name="ShopOptionA" class="shop-option">
