@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2656066559468046109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7292759532784264922}
+  m_Layer: 0
+  m_Name: Blocks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7292759532784264922
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2656066559468046109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3621619100624305259}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4064968083182458921
 GameObject:
   m_ObjectHideFlags: 0
@@ -67,6 +98,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2606108241570004471}
+  - {fileID: 7292759532784264922}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6786984241821091461
@@ -161,7 +193,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5804245351894625994, guid: e476dbdfaf1950b4fb35192bcc320251, type: 3}
       propertyPath: m_Name
-      value: SimpleGun
+      value: Cannon
       objectReference: {fileID: 0}
     - target: {fileID: 5804245351894625994, guid: e476dbdfaf1950b4fb35192bcc320251, type: 3}
       propertyPath: m_IsActive
@@ -272,7 +304,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7052818648322036675, guid: abc119b6a7a6ca2499d66b72639c8745, type: 3}
       propertyPath: m_Name
-      value: SimpleRocketGun
+      value: Rocketgun
       objectReference: {fileID: 0}
     - target: {fileID: 7052818648322036675, guid: abc119b6a7a6ca2499d66b72639c8745, type: 3}
       propertyPath: m_IsActive
@@ -363,7 +395,7 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: a6a4ee4de5c4b6b419e32f7418abb88e, type: 2}
     - target: {fileID: 8431632512561078573, guid: cb12dc9190ce8884e995bd4d8ae67492, type: 3}
       propertyPath: m_Name
-      value: SimpleLazer
+      value: LaserGun
       objectReference: {fileID: 0}
     - target: {fileID: 8431632512561078573, guid: cb12dc9190ce8884e995bd4d8ae67492, type: 3}
       propertyPath: m_IsActive
@@ -434,7 +466,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4622694581752922343, guid: ca1e024b8db9b9b43a947899092eeec6, type: 3}
       propertyPath: m_Name
-      value: SimpleHitscan
+      value: Railgun
       objectReference: {fileID: 0}
     - target: {fileID: 4622694581752922343, guid: ca1e024b8db9b9b43a947899092eeec6, type: 3}
       propertyPath: m_IsActive
