@@ -62514,6 +62514,11 @@ Transform:
   - {fileID: 79054385}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!4 &2044127628 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7292759532784264922, guid: 90ee4e80f04eedd4cbed7fb179aad802, type: 3}
+  m_PrefabInstance: {fileID: 5096694629110042167}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2117883916
 GameObject:
   m_ObjectHideFlags: 0
@@ -62609,7 +62614,7 @@ MonoBehaviour:
   baseBlockPrefab: {fileID: 1434617670374800585, guid: b31438999bb6b499680336ce09cdeeca, type: 3}
   baseBlockPreviewPrefab: {fileID: 4993035705952105771, guid: eb3b8834629d2480281d5c3ead793656, type: 3}
   buildManager: {fileID: 919072756}
-  initialWeaponPrefab: {fileID: 0}
+  initialWeaponPrefab: {fileID: 9115935119990305722, guid: e476dbdfaf1950b4fb35192bcc320251, type: 3}
 --- !u!4 &1179659386257291078 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3621619100624305259, guid: 90ee4e80f04eedd4cbed7fb179aad802, type: 3}
@@ -62698,6 +62703,10 @@ PrefabInstance:
       propertyPath: playerStats
       value: 
       objectReference: {fileID: 11400000, guid: 9ea9095e7b3b17b41a06a303f5608543, type: 2}
+    - target: {fileID: 6786984241821091461, guid: 90ee4e80f04eedd4cbed7fb179aad802, type: 3}
+      propertyPath: blocksParent
+      value: 
+      objectReference: {fileID: 2044127628}
     - target: {fileID: 6786984241821091461, guid: 90ee4e80f04eedd4cbed7fb179aad802, type: 3}
       propertyPath: characterStats
       value: 

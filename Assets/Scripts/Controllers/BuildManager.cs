@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class BuildManager : MonoBehaviour
@@ -41,18 +42,9 @@ public class BuildManager : MonoBehaviour
         switch (itemOption.ItemType)
         {
             case ShopItemType.Weapon:
-                if (!player.TrySpendPoints(itemOption.Cost))
-                {
-                    Debug.Log("Not enough points to purchase the weapon.");
-                    return;
-                }
-                Debug.Log($"Purchasing weapon stub: {itemOption.DisplayName} (ID {itemOption.CatalogId}, Lv {itemOption.WeaponLevel})");
-                OnBlockPlaced();  // Borrowing end block placement logic to mock weapon purchase
-                break;
             case ShopItemType.ShipBlock:
-                shopController.MakeShopUIVisible(false);
-                Debug.Log("Purchasing Ship Block");
-                shipBuilder.BeginPlacingBlock(itemOption.Cost);
+                if (shipBuilder.BeginPlacingItem(itemOption))
+                    shopController.MakeShopUIVisible(false);
                 break;
             case ShopItemType.Upgrade:
                 // Implement upgrade purchase logic
@@ -64,7 +56,7 @@ public class BuildManager : MonoBehaviour
         }
     }
 
-    public void OnBlockPlaced()
+    public void OnItemPlaced()
     {
         gameStageManager.SetGameStage(GameStage.Battle);
     }
@@ -73,5 +65,10 @@ public class BuildManager : MonoBehaviour
     {
         shipBuilder.CancelCurrentPlacement();
         shopController.MakeShopUIVisible(true);
+    }
+
+    internal int GetFreeWeaponMountCount()
+    {
+        return shipBuilder.FreeWeaponMountCount();
     }
 }

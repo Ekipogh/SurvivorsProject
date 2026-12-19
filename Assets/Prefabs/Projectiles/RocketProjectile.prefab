@@ -106,7 +106,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d4ef5af100d0fc840b4a8c8496c99e8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RocketProjectile
-  ExplosionEffect: {fileID: 8333436656471337742, guid: 61b4fd6d745b67949b3d2199e08a8dee, type: 3}
+  ExplosionEffect: {fileID: 6953387376093736738, guid: a5dacb937616e494fb5c69444b7add19, type: 3}
 --- !u!50 &-178970145747960755
 Rigidbody2D:
   serializedVersion: 5
