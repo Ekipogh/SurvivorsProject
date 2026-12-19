@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 using UnityEngine.Tilemaps;
 
 public class EnemyController : MonoBehaviour
@@ -14,7 +13,9 @@ public class EnemyController : MonoBehaviour
     public int MaxEnemies = 5; // Maximum number of enemies allowed in the scene
     private int _killCount = 0; // Count of enemies killed by the player
     [SerializeField] private int _requiredKillCount = 10; // Required kill count to end the battle stage
-    private const float SpawnRadius = 5f; // Radius around the player to spawn enemies
+
+    [SerializeField] private float SpawnRadiusMinimum = 10f;
+    [SerializeField] private float SpawnRadiusMaximum = 15f; // Radius around the player to spawn enemies
     private int _enemyId = 0; // Unique ID for each enemy
     private const float ZPosition = -1f; // Fixed Z position for spawning enemies
     private const int MaxSpawnAttempts = 20;
@@ -147,12 +148,28 @@ public class EnemyController : MonoBehaviour
 
     private bool TryGetSpawnPosition(out Vector3 spawnPosition)
     {
+        Vector2 playerPosition = Player.transform.position;
+        float minRadiusSqr = SpawnRadiusMinimum * SpawnRadiusMinimum;
+        float maxRadiusSqr = SpawnRadiusMaximum * SpawnRadiusMaximum;
+
         for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
         {
-            Vector3 candidate = (Vector2)Player.transform.position + Random.insideUnitCircle * SpawnRadius;
+            Vector2 randomDirection = Random.insideUnitCircle.normalized;
+            if (randomDirection == Vector2.zero)
+            {
+                randomDirection = Vector2.right;
+            }
+            float randomRange = Mathf.Sqrt(Random.Range(minRadiusSqr, maxRadiusSqr));
+            Vector3 candidate = playerPosition + randomDirection * randomRange;
             candidate = ClampToSpawnBounds(candidate);
 
             if (!IsSpawnCellWalkable(candidate, out Vector3 snappedSpawnPosition))
+            {
+                continue;
+            }
+
+            float snappedDistanceSqr = ((Vector2)snappedSpawnPosition - playerPosition).sqrMagnitude;
+            if (snappedDistanceSqr < minRadiusSqr || snappedDistanceSqr > maxRadiusSqr)
             {
                 continue;
             }
