@@ -64,7 +64,7 @@ public class ShipBuilder : MonoBehaviour
         ShipBlock block = CreateBlock(Vector2Int.zero, applyHealthBonus: false);
         // Add initial Cannon
         Weapon initialWeapon = Instantiate<Weapon>(initialWeaponPrefab);
-        block.TryMountWeapon(initialWeapon);
+        block.TryMountWeapon(initialWeapon, player.CurrentEnemies);
     }
 
     private void InitPreviewBlock()
@@ -110,7 +110,7 @@ public class ShipBuilder : MonoBehaviour
 
         Weapon weapon = Instantiate(_pendingItem.WeaponPrefab);
         weapon.Player = player;
-        if (!block.TryMountWeapon(weapon))
+        if (!block.TryMountWeapon(weapon, player.CurrentEnemies))
         {
             Destroy(weapon.gameObject);
             player.RewardPoints(cost);

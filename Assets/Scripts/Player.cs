@@ -21,6 +21,8 @@ public class Player : GameCharacter
 
     [SerializeField] private Transform blocksParent;
 
+    internal List<Enemy> CurrentEnemies { get; private set; } = new();
+
     public Rigidbody2D Rb
     {
         get
@@ -170,6 +172,7 @@ public class Player : GameCharacter
 
     public void UpdateEnemyList(List<Enemy> enemyList)
     {
+        CurrentEnemies = enemyList;
         foreach (Transform child in blocksParent)
         {
             if (child.TryGetComponent(out ShipBlock block))
