@@ -148,6 +148,10 @@ public class EnemyController : MonoBehaviour
 
     private bool TryGetSpawnPosition(out Vector3 spawnPosition)
     {
+        Vector2 playerPosition = Player.transform.position;
+        float minRadiusSqr = SpawnRadiusMinimum * SpawnRadiusMinimum;
+        float maxRadiusSqr = SpawnRadiusMaximum * SpawnRadiusMaximum;
+
         for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
         {
             Vector2 randomDirection = Random.insideUnitCircle.normalized;
@@ -155,13 +159,17 @@ public class EnemyController : MonoBehaviour
             {
                 randomDirection = Vector2.right;
             }
-            float minRadiusSqr = SpawnRadiusMinimum * SpawnRadiusMinimum;
-            float maxRadiusSqr = SpawnRadiusMaximum* SpawnRadiusMaximum;
             float randomRange = Mathf.Sqrt(Random.Range(minRadiusSqr, maxRadiusSqr));
-            Vector3 candidate = (Vector2)Player.transform.position + randomDirection * randomRange;
+            Vector3 candidate = playerPosition + randomDirection * randomRange;
             candidate = ClampToSpawnBounds(candidate);
 
             if (!IsSpawnCellWalkable(candidate, out Vector3 snappedSpawnPosition))
+            {
+                continue;
+            }
+
+            float snappedDistanceSqr = ((Vector2)snappedSpawnPosition - playerPosition).sqrMagnitude;
+            if (snappedDistanceSqr < minRadiusSqr || snappedDistanceSqr > maxRadiusSqr)
             {
                 continue;
             }
