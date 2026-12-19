@@ -10,15 +10,13 @@ public class ShopOfferGenerator
         this.catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
     }
 
-    public ShopItemOption[] GenerateOffers(int completedBattleCount, int seed)
+    public ShopItemOption[] GenerateOffers(int completedBattleCount, int seed, int numberOfFreeMountPoints)
     {
         int tierIndex = 0;
         int count = Math.Max(0, completedBattleCount);
         for (int i = 1; i < catalog.Tiers.Count; i++)
             if (catalog.Tiers[i].MinimumCompletedBattles <= count) tierIndex = i;
         var tier = catalog.Tiers[tierIndex];
-        int rotationSeed = unchecked(seed * 397 ^ count);
-        var random = new Random(rotationSeed);
         var offers = new ShopItemOption[3];
         offers[0] = new ShopItemOption
         {
@@ -26,41 +24,39 @@ public class ShopOfferGenerator
             Cost = Price(catalog.BaseBlock.BaseCost, tier.CostMultiplier), IsPurchasable = true
         };
 
+        if (numberOfFreeMountPoints <= 0)
+            return DisableWeaponSlots(offers, "No free mount points available");
+
         var eligible = new List<WeaponDefinition>();
-        foreach (var weapon in catalog.Weapons)
+        foreach (WeaponDefinition weapon in catalog.Weapons)
             if (weapon.MinimumTier <= tierIndex && (tier.AllWeaponLevels || weapon.WeaponLevel <= tier.MaximumWeaponLevel))
                 eligible.Add(weapon);
 
         if (eligible.Count == 0)
-        {
-            offers[1] = CreateUnavailableWeaponOffer("No eligible weapons");
-            offers[2] = CreateUnavailableWeaponOffer("No eligible weapons");
-        }
-        else
-        {
-            var firstWeapon = eligible[random.Next(eligible.Count)];
-            offers[1] = CreateWeaponOffer(firstWeapon, tier);
-            eligible.Remove(firstWeapon);
+            return DisableWeaponSlots(offers, "No eligible weapons");
 
-            if (eligible.Count == 0)
-            {
-                offers[2] = CreateWeaponOffer(firstWeapon, tier);
-            }
-            else
-            {
-                var secondWeapon = SelectDifferentWeapon(eligible, firstWeapon, random);
-                offers[2] = CreateWeaponOffer(secondWeapon, tier);
-            }
-        }
+        var random = new Random(unchecked(seed * 397 ^ count));
+        int firstIndex = random.Next(eligible.Count);
+        WeaponDefinition first = eligible[firstIndex];
+        eligible.RemoveAt(firstIndex);
+        WeaponDefinition second = eligible.Count == 0 ? first : SelectDifferentWeapon(eligible, first, random);
+        offers[1] = CreateWeaponOffer(first, tier);
+        offers[2] = CreateWeaponOffer(second, tier);
 
-        // Replace only the second variable slot, and only when a real weapon is available.
-        if (offers[1].CatalogId.HasValue && catalog.Upgrades.Count > 0 && random.NextDouble() < tier.UpgradeProbability)
+        if (catalog.Upgrades.Count > 0 && random.NextDouble() < tier.UpgradeProbability)
         {
             var upgrade = catalog.Upgrades[random.Next(catalog.Upgrades.Count)];
             offers[2] = new ShopItemOption { CatalogId = upgrade.CatalogId, ItemType = ShopItemType.Upgrade,
                 DisplayName = upgrade.DisplayName, Cost = Price(upgrade.Cost, tier.CostMultiplier),
                 IsPurchasable = false, DisabledReason = "Coming soon" };
         }
+        return offers;
+    }
+
+    private static ShopItemOption[] DisableWeaponSlots(ShopItemOption[] offers, string reason)
+    {
+        offers[1] = CreateUnavailableWeaponOffer(reason);
+        offers[2] = CreateUnavailableWeaponOffer(reason);
         return offers;
     }
 
@@ -72,7 +68,7 @@ public class ShopOfferGenerator
             ItemType = ShopItemType.Weapon,
             DisplayName = weapon.DisplayName,
             Cost = Price(weapon.BaseCost, tier.CostMultiplier),
-            WeaponType = weapon.WeaponType,
+            WeaponPrefab = weapon.WeaponPrefab,
             WeaponLevel = weapon.WeaponLevel,
             IsPurchasable = true
         };
@@ -93,14 +89,22 @@ public class ShopOfferGenerator
     private static WeaponDefinition SelectDifferentWeapon(List<WeaponDefinition> eligible,
         WeaponDefinition first, Random random)
     {
-        var candidates = eligible.FindAll(weapon =>
-            weapon.WeaponType != first.WeaponType && weapon.WeaponLevel != first.WeaponLevel);
-        if (candidates.Count == 0)
-            candidates = eligible.FindAll(weapon => weapon.WeaponType != first.WeaponType);
-        if (candidates.Count == 0)
-            candidates = eligible.FindAll(weapon => weapon.WeaponLevel != first.WeaponLevel);
-        if (candidates.Count == 0)
-            candidates = eligible;
+        var candidates = new List<WeaponDefinition>();
+        int bestRank = -1;
+        foreach (WeaponDefinition weapon in eligible)
+        {
+            // Prefab variety takes precedence over level variety.
+            int rank = (weapon.WeaponPrefab != first.WeaponPrefab ? 2 : 0) +
+                       (weapon.WeaponLevel != first.WeaponLevel ? 1 : 0);
+            if (rank < bestRank)
+                continue;
+            if (rank > bestRank)
+            {
+                bestRank = rank;
+                candidates.Clear();
+            }
+            candidates.Add(weapon);
+        }
 
         return candidates[random.Next(candidates.Count)];
     }

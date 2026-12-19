@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class Weapon : MonoBehaviour
 {
@@ -27,15 +26,19 @@ public class Weapon : MonoBehaviour
 
     private void Update()
     {
+        if (GameStageManager.Instance == null || GameStageManager.Instance.CurrentGameStage != GameStage.Battle)
+        {
+            _targetEnemy = null;
+            _attackTimer = 0f;
+            return;
+        }
+
         if (!HasRequiredReferences())
         {
             return;
         }
 
-        // Weapon behaviour:
-        // 1. Choose a target according to targeting behaviour. TODO: Implement targeting behaviour as a ScriptableObject
-        // 2. Aim at the target
-        // 3. If aimed at the target, attack the target
+        _attackTimer += Time.deltaTime;
         ChooseTarget();
         var isAimed = Aim();
         if (isAimed)
@@ -114,15 +117,6 @@ public class Weapon : MonoBehaviour
 
     private void AttackEnemy()
     {
-        if (_targetEnemy == null)
-        {
-            // Reset the attack timer if no target is found
-            _attackTimer = 0f;
-            return;
-        }
-
-        // Check if the attack cooldown has elapsed
-        _attackTimer += Time.deltaTime;
         if (_attackTimer >= Stats.CooldownTime)
         {
             ProjectileBehaviour.Shoot(this);
@@ -147,8 +141,7 @@ public class Weapon : MonoBehaviour
     {
         if (_targetEnemy != null)
         {
-            Vector2 aimOrigin = GetAimOrigin();
-            Vector2 targetDirection = (Vector2)_targetEnemy.transform.position - aimOrigin;
+            Vector2 targetDirection = (Vector2)_targetEnemy.transform.position - (Vector2)transform.position;
             if (targetDirection.sqrMagnitude <= MinDirectionSqrMagnitude)
             {
                 return false;
@@ -158,8 +151,9 @@ public class Weapon : MonoBehaviour
             Quaternion rotation = Quaternion.Euler(new Vector3(0, 0, angle));
             transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, Stats.RotationSpeed * Time.deltaTime);
 
-            float distanceToTarget = targetDirection.magnitude;
-            float angleToTarget = Vector2.Angle(AimDirection, targetDirection);
+            Vector2 muzzleToTarget = (Vector2)_targetEnemy.transform.position - GetAimOrigin();
+            float distanceToTarget = muzzleToTarget.magnitude;
+            float angleToTarget = Vector2.Angle(AimDirection, muzzleToTarget);
             return distanceToTarget <= Stats.Range && angleToTarget <= Stats.AimTolerance;
         }
         return false; // No target to rotate towards
@@ -177,7 +171,7 @@ public class Weapon : MonoBehaviour
 
     private bool IsTargetWithinAngleAndRange(Enemy enemy, float halfAttackAngle)
     {
-        if (enemy == null)
+        if (enemy == null || enemy.IsDead())
         {
             return false;
         }

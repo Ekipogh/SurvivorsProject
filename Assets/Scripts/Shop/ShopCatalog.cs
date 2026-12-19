@@ -14,10 +14,10 @@ public class WeaponEntry
 {
     public int CatalogId;
     public string DisplayName;
-    public WeaponType WeaponType;
     public int WeaponLevel;
     public int BaseCost;
     public int MinimumTier;
+    public GameObject weaponPrefab;
 }
 
 [System.Serializable]
@@ -92,13 +92,13 @@ public class ShopCatalog : ScriptableObject
         foreach (var entry in weaponEntries ?? Array.Empty<WeaponEntry>())
         {
             if (entry == null || duplicates.Contains(entry.CatalogId) || string.IsNullOrWhiteSpace(entry.DisplayName) ||
-                !Enum.IsDefined(typeof(WeaponType), entry.WeaponType) || entry.WeaponLevel < 1 ||
-                entry.BaseCost < 0 || entry.MinimumTier < 0 || entry.MinimumTier >= tiers.Count)
+                entry.WeaponLevel < 1 || entry.BaseCost < 0 || entry.MinimumTier < 0 || entry.MinimumTier >= tiers.Count ||
+                entry.weaponPrefab == null || !entry.weaponPrefab.TryGetComponent(out Weapon weaponPrefab))
             {
-                warn($"ShopCatalog: invalid weapon entry (ID {entry?.CatalogId}); check unique ID, name, type, level, cost and tier. Entry excluded.");
+                warn($"ShopCatalog: invalid weapon entry (ID {entry?.CatalogId}); check unique ID, name, Weapon prefab, level, cost and tier. Entry excluded.");
                 continue;
             }
-            weapons.Add(new WeaponDefinition(entry.CatalogId, entry.DisplayName, entry.WeaponType,
+            weapons.Add(new WeaponDefinition(entry.CatalogId, entry.DisplayName, weaponPrefab,
                 entry.WeaponLevel, entry.BaseCost, entry.MinimumTier));
         }
         foreach (var entry in upgradeEntries ?? Array.Empty<UpgradeEntry>())

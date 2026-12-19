@@ -82,7 +82,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 8910e114366a4c2448a757d67a93f65f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -105,13 +105,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d4ef5af100d0fc840b4a8c8496c99e8a, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SimpleRocket
-  Target: {fileID: 0}
-  Speed: 5
-  RotationSpeed: 200
-  Damage: 20
-  ExplosionRadius: 2
-  ExplosionEffect: {fileID: 8333436656471337742, guid: 61b4fd6d745b67949b3d2199e08a8dee, type: 3}
+  m_EditorClassIdentifier: Assembly-CSharp::RocketProjectile
+  ExplosionEffect: {fileID: 6953387376093736738, guid: a5dacb937616e494fb5c69444b7add19, type: 3}
 --- !u!50 &-178970145747960755
 Rigidbody2D:
   serializedVersion: 5
@@ -137,7 +132,7 @@ Rigidbody2D:
     m_Bits: 0
   m_Interpolate: 0
   m_SleepingMode: 1
-  m_CollisionDetection: 0
+  m_CollisionDetection: 1
   m_Constraints: 0
 --- !u!70 &2077973820141384205
 CapsuleCollider2D:

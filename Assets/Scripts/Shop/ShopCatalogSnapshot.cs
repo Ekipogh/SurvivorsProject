@@ -13,14 +13,14 @@ public sealed class WeaponDefinition
 {
     public int CatalogId { get; }
     public string DisplayName { get; }
-    public WeaponType WeaponType { get; }
+    public Weapon WeaponPrefab { get; }
     public int WeaponLevel { get; }
     public int BaseCost { get; }
     public int MinimumTier { get; }
-    public WeaponDefinition(int catalogId, string displayName, WeaponType weaponType,
+    public WeaponDefinition(int catalogId, string displayName, Weapon weaponPrefab,
         int weaponLevel, int baseCost, int minimumTier)
     {
-        CatalogId = catalogId; DisplayName = displayName; WeaponType = weaponType;
+        CatalogId = catalogId; DisplayName = displayName; WeaponPrefab = weaponPrefab;
         WeaponLevel = weaponLevel; BaseCost = baseCost; MinimumTier = minimumTier;
     }
 }
@@ -50,7 +50,7 @@ public sealed class TierDefinition
     }
 }
 
-// Constructed only by the validating catalog adapter. No Unity object references.
+// Constructed only by the validating catalog adapter.
 public sealed class ShopCatalogSnapshot
 {
     public BaseBlockDefinition BaseBlock { get; }

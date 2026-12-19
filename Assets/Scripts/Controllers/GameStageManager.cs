@@ -12,6 +12,20 @@ public class GameStageManager : MonoBehaviour
     public static GameStageManager Instance { get; private set; }
 
     public GameStage CurrentGameStage { get; private set; }
+    private Transform _battleEffects;
+
+    public Transform BattleEffects
+    {
+        get
+        {
+            if (_battleEffects == null)
+            {
+                _battleEffects = new GameObject("Battle Effects").transform;
+                _battleEffects.SetParent(transform, true);
+            }
+            return _battleEffects;
+        }
+    }
 
     [SerializeField] BuildManager buildManager;
     [SerializeField] Transform gameOverUI;
@@ -68,6 +82,12 @@ public class GameStageManager : MonoBehaviour
 
     public void SetGameStage(GameStage newStage)
     {
+        if (newStage != GameStage.Battle && _battleEffects != null)
+        {
+            _battleEffects.gameObject.SetActive(false);
+            Destroy(_battleEffects.gameObject);
+            _battleEffects = null;
+        }
         CurrentGameStage = newStage;
         UpdateObjectsForCurrentStage();
     }

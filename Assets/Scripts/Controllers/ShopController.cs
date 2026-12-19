@@ -8,13 +8,6 @@ public enum ShopItemType
     Upgrade
 }
 
-public enum WeaponType
-{
-    Cannon,
-    Missile,
-    Railgun
-}
-
 [System.Serializable]
 public class ShopItemOption
 {
@@ -23,7 +16,7 @@ public class ShopItemOption
     public string DisplayName;
     public float Cost;
     public bool IsPurchasable;
-    public WeaponType WeaponType;
+    public Weapon WeaponPrefab;
     public int WeaponLevel;
     public string DisabledReason;
 }
@@ -220,12 +213,20 @@ public class ShopController : MonoBehaviour
         {
             if (i < _shopButtons.Length && _shopButtons[i] != null)
             {
-                // change button label to show the cost and name of the item
                 var offer = shopItemOptions[i];
                 var label = _shopButtons[i].Q<Label>();
-                string level = offer.ItemType == ShopItemType.Weapon && offer.CatalogId.HasValue ? $" Lv {offer.WeaponLevel}" : "";
+                if (label == null)
+                    continue;
+
+                if (offer.ItemType == ShopItemType.Weapon && !offer.IsPurchasable && !offer.CatalogId.HasValue)
+                {
+                    label.text = offer.DisabledReason;
+                    continue;
+                }
+
+                string level = offer.ItemType == ShopItemType.Weapon ? $" Lv {offer.WeaponLevel}" : "";
                 string reason = offer.IsPurchasable ? "" : $" - {offer.DisabledReason}";
-                if (label != null) label.text = $"{offer.DisplayName}{level} - {offer.Cost} pts{reason}";
+                label.text = $"{offer.DisplayName}{level} - {offer.Cost} pts{reason}";
             }
         }
     }
@@ -251,7 +252,8 @@ public class ShopController : MonoBehaviour
             _snapshot = shopCatalog != null ? shopCatalog.CreateSnapshot() : ShopCatalogSnapshot.CreateFallback();
             _shopOfferGenerator = new ShopOfferGenerator(_snapshot);
         }
-        shopItemOptions = _shopOfferGenerator.GenerateOffers(_gameLevel, _snapshot.Seed);
+        int freeMountPoints = buildManager.GetFreeWeaponMountCount();
+        shopItemOptions = _shopOfferGenerator.GenerateOffers(_gameLevel, _snapshot.Seed, freeMountPoints);
     }
 
     public void OnBuildStageEntered(int gameLevel)
