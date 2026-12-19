@@ -60,4 +60,9 @@ MonoBehaviour:
     CostMultiplier: 1
     AllWeaponLevels: 0
     UpgradeProbability: 0
+  - MinimumGameLevel: 8
+    MaximumWeaponLevel: 5
+    CostMultiplier: 1
+    AllWeaponLevels: 0
+    UpgradeProbability: 0
   Seed: 123
