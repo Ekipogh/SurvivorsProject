@@ -5,5 +5,4 @@ using UnityEngine.Serialization;
 public class EnemyStats : ScriptableObject
 {
     public float Damage = 10f; // Damage dealt to the player
-    public float PointsValue = 100f; // Points awarded to the player when this enemy is defeated
 }
