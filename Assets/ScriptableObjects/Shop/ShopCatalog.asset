@@ -37,8 +37,8 @@ MonoBehaviour:
   - CatalogId: 4
     DisplayName: Laser
     WeaponLevel: 5
-    BaseCost: 4500
-    MinimumTier: 5
+    BaseCost: 3000
+    MinimumTier: 3
     weaponPrefab: {fileID: 8431632512561078573, guid: cb12dc9190ce8884e995bd4d8ae67492, type: 3}
   upgradeEntries:
   - CatalogId: 3
@@ -62,6 +62,11 @@ MonoBehaviour:
     UpgradeProbability: 0
   - MinimumGameLevel: 8
     MaximumWeaponLevel: 5
+    CostMultiplier: 1
+    AllWeaponLevels: 0
+    UpgradeProbability: 0
+  - MinimumGameLevel: 10
+    MaximumWeaponLevel: 10
     CostMultiplier: 1
     AllWeaponLevels: 0
     UpgradeProbability: 0
