@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine.InputSystem;
 
 public class ShipBuilder : MonoBehaviour
 {
@@ -12,6 +13,14 @@ public class ShipBuilder : MonoBehaviour
 
     private bool _isBuildingMode;
     private ShopItemOption _pendingItem;
+    private bool _usingGamepad;
+    private int _placementStartFrame;
+    private Vector3 _lastMousePosition;
+    private Vector2Int _placementPosition;
+    private Vector2Int _heldDirection;
+    private float _nextMoveTime;
+    private static readonly Vector2Int[] GridDirections =
+        { Vector2Int.up, Vector2Int.right, Vector2Int.down, Vector2Int.left };
 
     private readonly Dictionary<Vector2Int, ShipBlock> shipBlocks = new();
 
@@ -29,29 +38,102 @@ public class ShipBuilder : MonoBehaviour
 
     void Update()
     {
-        if (_isBuildingMode && _pendingItem != null)
+        if (!_isBuildingMode || _pendingItem == null || Time.frameCount == _placementStartFrame)
+            return;
+
+        Gamepad gamepad = Gamepad.current;
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape) ||
+            gamepad?.buttonEast.wasPressedThisFrame == true)
         {
-            UpdatePreview();
-            if (Input.GetMouseButtonDown(0)) // Left mouse button
+            buildManager.CancelCurrentPurchase();
+            return;
+        }
+
+        bool mouseConfirm = Input.GetMouseButtonDown(0);
+        bool gamepadConfirm = gamepad?.buttonSouth.wasPressedThisFrame == true;
+        Vector3 mousePosition = Input.mousePosition;
+        if (mouseConfirm || mousePosition != _lastMousePosition)
+            _usingGamepad = false;
+        _lastMousePosition = mousePosition;
+
+        Vector2 direction = gamepad?.dpad.ReadValue() ?? Vector2.zero;
+        if (direction == Vector2.zero && gamepad != null)
+            direction = gamepad.leftStick.ReadValue();
+
+        if (!mouseConfirm)
+            UpdateGamepadPosition(direction, gamepadConfirm);
+
+        Vector2Int gridPosition = _usingGamepad ? _placementPosition : GetGridPositionFromMouse();
+        UpdatePreview(gridPosition);
+
+        if (!mouseConfirm && !gamepadConfirm)
+            return;
+
+        if (_pendingItem.ItemType == ShopItemType.Weapon)
+            TryPlacePurchasedWeapon(gridPosition);
+        else
+            TryPlacePurchasedBlock(gridPosition);
+    }
+
+    private void UpdateGamepadPosition(Vector2 input, bool confirm)
+    {
+        Vector2Int direction = Vector2Int.zero;
+        if (input.sqrMagnitude >= 0.25f)
+        {
+            direction = Mathf.Abs(input.x) >= Mathf.Abs(input.y)
+                ? new Vector2Int(input.x > 0 ? 1 : -1, 0)
+                : new Vector2Int(0, input.y > 0 ? 1 : -1);
+        }
+
+        bool move = direction != Vector2Int.zero &&
+            (direction != _heldDirection || (_usingGamepad && Time.unscaledTime >= _nextMoveTime));
+        if (move)
+            _nextMoveTime = Time.unscaledTime + (direction == _heldDirection ? 0.13f : 0.3f);
+        _heldDirection = direction;
+
+        if (!move && !confirm)
+            return;
+
+        _usingGamepad = true;
+        if (move)
+            _placementPosition = FindPlacementInDirection(direction);
+    }
+
+    private IEnumerable<Vector2Int> GetPlacementPositions()
+    {
+        if (_pendingItem.ItemType == ShopItemType.Weapon)
+            return shipBlocks.Where(entry => HasEmptyMount(entry.Value)).Select(entry => entry.Key);
+
+        if (shipBlocks.Count == 0)
+            return new[] { Vector2Int.zero };
+
+        return shipBlocks.Keys.SelectMany(cell => GridDirections.Select(direction => cell + direction))
+            .Where(cell => !shipBlocks.ContainsKey(cell)).Distinct();
+    }
+
+    private Vector2Int FindPlacementInDirection(Vector2Int direction)
+    {
+        Vector2 localAxisX = player.transform.right;
+        Vector2 localAxisY = player.transform.up;
+        Vector2Int bestPosition = _placementPosition;
+        float bestScore = float.PositiveInfinity;
+        foreach (Vector2Int candidate in GetPlacementPositions())
+        {
+            Vector2Int offset = candidate - _placementPosition;
+            Vector2 worldOffset = localAxisX * offset.x + localAxisY * offset.y;
+            float forward = Vector2.Dot(worldOffset, direction);
+            if (forward <= 0.001f)
+                continue;
+
+            float score = worldOffset.sqrMagnitude / forward;
+            if (score < bestScore)
             {
-                Vector2Int gridPosition = GetGridPositionFromMouse();
-                if (_pendingItem.ItemType == ShopItemType.Weapon)
-                    TryPlacePurchasedWeapon(gridPosition);
-                else
-                    TryPlacePurchasedBlock(gridPosition);
-                return;
-            }
-            if (Input.GetMouseButtonDown(1)) // Right mouse button
-            {
-                buildManager.CancelCurrentPurchase();
-                return;
-            }
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                buildManager.CancelCurrentPurchase();
-                return;
+                bestScore = score;
+                bestPosition = candidate;
             }
         }
+
+        return bestPosition;
     }
 
     public void InitShip()
@@ -172,6 +254,11 @@ public class ShipBuilder : MonoBehaviour
 
         CancelCurrentPlacement();
         _pendingItem = item;
+        _placementStartFrame = Time.frameCount;
+        _lastMousePosition = Input.mousePosition;
+        _heldDirection = Vector2Int.zero;
+        _usingGamepad = Gamepad.current?.buttonSouth.wasPressedThisFrame == true;
+        _placementPosition = GetPlacementPositions().OrderBy(cell => cell.sqrMagnitude).FirstOrDefault();
         if (item.ItemType == ShopItemType.Weapon)
             CreateWeaponPreview(item.WeaponPrefab);
         return true;
@@ -200,9 +287,8 @@ public class ShipBuilder : MonoBehaviour
         preview.localScale = source.transform.lossyScale;
     }
 
-    private void UpdatePreview()
+    private void UpdatePreview(Vector2Int gridPosition)
     {
-        Vector2Int gridPosition = GetGridPositionFromMouse();
         if (_pendingItem.ItemType == ShopItemType.ShipBlock)
         {
             _currentPreviewBlock ??= Instantiate(baseBlockPreviewPrefab, player.transform);
@@ -252,10 +338,7 @@ public class ShipBuilder : MonoBehaviour
         }
 
         // Check if the new block is adjacent to an existing block
-        foreach (Vector2Int direction in new Vector2Int[] { Vector2Int.up,
-                                                            Vector2Int.down,
-                                                            Vector2Int.left,
-                                                            Vector2Int.right })
+        foreach (Vector2Int direction in GridDirections)
         {
             if (shipBlocks.ContainsKey(gridPosition + direction))
             {

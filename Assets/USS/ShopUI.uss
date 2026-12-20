@@ -116,6 +116,11 @@
     color: rgb(255, 249, 225);
 }
 
+.shop-option:focus {
+    border-color: rgb(255, 221, 130);
+    background-color: rgb(49, 66, 67);
+}
+
 .shop-option:active {
     background-color: rgb(28, 37, 38);
 }

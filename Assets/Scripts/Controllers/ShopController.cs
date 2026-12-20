@@ -73,6 +73,7 @@ public class ShopController : MonoBehaviour
         BindButtons();
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
+        EnsureShopFocus();
     }
 
     void OnEnable()
@@ -175,6 +176,7 @@ public class ShopController : MonoBehaviour
         }
         if (!visible)
         {
+            UnbindButtons();
             return;
         }
 
@@ -182,6 +184,28 @@ public class ShopController : MonoBehaviour
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
         UpdatePointsDisplay();
+        EnsureShopFocus();
+    }
+
+    private void EnsureShopFocus()
+    {
+        var focusController = _boundRoot?.focusController;
+        if (focusController == null || shopItemOptions == null)
+            return;
+
+        Button firstAvailable = null;
+        foreach (Button button in _shopButtons)
+        {
+            if (!button.enabledInHierarchy)
+                continue;
+
+            if (focusController.focusedElement == button)
+                return;
+
+            firstAvailable ??= button;
+        }
+
+        firstAvailable?.Focus();
     }
 
     private void UpdateShopButtonAffordability()

@@ -14,10 +14,8 @@ public class Player : GameCharacter
     private readonly List<string> _expiredTemporaryBonusKeys = new();
 
     private Vector2 _currentVelocity;
-    private Vector2 _lookDirection;
     private Vector2 _moveInput;
     private float _rotationInput;
-    private bool _hasLookDirection;
 
     public PlayerStats PlayerStatsData;
 
@@ -56,10 +54,8 @@ public class Player : GameCharacter
     protected override void Awake()
     {
         _currentVelocity = Vector2.zero;
-        _lookDirection = Vector2.zero;
         _moveInput = Vector2.zero;
         _rotationInput = 0f;
-        _hasLookDirection = false;
         base.Awake();
 
         // reset points to 0 at the start of the game
@@ -72,17 +68,6 @@ public class Player : GameCharacter
     public void Move(Vector2 direction)
     {
         _moveInput = direction;
-    }
-
-    public void LookTowards(Vector2 direction)
-    {
-        if (direction.sqrMagnitude <= Stats.LookInputDeadzone * Stats.LookInputDeadzone)
-        {
-            return;
-        }
-
-        _lookDirection = direction.normalized;
-        _hasLookDirection = true;
     }
 
     public void Rotate(float direction)
@@ -173,14 +158,6 @@ public class Player : GameCharacter
         if (!Mathf.Approximately(_rotationInput, 0f))
         {
             float nextAngle = Rb.rotation - _rotationInput * Stats.RotationSpeed * Time.fixedDeltaTime;
-            Rb.MoveRotation(nextAngle);
-            return;
-        }
-
-        if (_hasLookDirection)
-        {
-            float angle = Mathf.Atan2(_lookDirection.y, _lookDirection.x) * Mathf.Rad2Deg - 90f;
-            float nextAngle = Mathf.MoveTowardsAngle(Rb.rotation, angle, Stats.RotationSpeed * Time.fixedDeltaTime);
             Rb.MoveRotation(nextAngle);
         }
     }
