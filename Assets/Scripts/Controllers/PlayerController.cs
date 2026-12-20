@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 public class PlayerController : MonoBehaviour
 {
@@ -25,14 +24,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        var lookInput = value.Get<Vector2>();
         if (_isGamepad)
-        {
-            if (lookInput.sqrMagnitude > Player.Stats.LookInputDeadzone * Player.Stats.LookInputDeadzone)
-            {
-                Player.LookTowards(lookInput);
-            }
-        }
+            Player.LookTowards(value.Get<Vector2>());
     }
 
     void OnRotate(InputValue value)
@@ -48,5 +41,7 @@ public class PlayerController : MonoBehaviour
     void OnControlsChanged(PlayerInput playerInput)
     {
         _isGamepad = playerInput.currentControlScheme == "Gamepad";
+        if (!_isGamepad && Player != null)
+            Player.LookTowards(Vector2.zero);
     }
 }

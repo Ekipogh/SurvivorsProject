@@ -76,18 +76,15 @@ public class Player : GameCharacter
 
     public void LookTowards(Vector2 direction)
     {
-        if (direction.sqrMagnitude <= Stats.LookInputDeadzone * Stats.LookInputDeadzone)
-        {
-            return;
-        }
-
-        _lookDirection = direction.normalized;
-        _hasLookDirection = true;
+        _hasLookDirection = direction.sqrMagnitude > Stats.LookInputDeadzone * Stats.LookInputDeadzone;
+        _lookDirection = _hasLookDirection ? direction.normalized : Vector2.zero;
     }
 
     public void Rotate(float direction)
     {
         _rotationInput = Mathf.Clamp(direction, -1f, 1f);
+        if (!Mathf.Approximately(_rotationInput, 0f))
+            _hasLookDirection = false;
     }
 
     void FixedUpdate()
