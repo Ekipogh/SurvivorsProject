@@ -24,6 +24,8 @@ public class Enemy : GameCharacter
 
     public List<LootTableEntry> LootTable = new();
 
+    private const float _lootDropDistance = 0.5f;
+
     void Update()
     {
         // Move towards the player
@@ -68,7 +70,6 @@ public class Enemy : GameCharacter
     {
         if (_isDead) return; // Prevent multiple death triggers
         _isDead = true;
-        Player.RewardPoints(EnemyStatsData.PointsValue); // Reward points to the player for defeating this enemy
         EnemyController?.IncrementKillCount(); // Notify the EnemyController that this enemy has been killed
         DropLoot();
     }
@@ -103,7 +104,8 @@ public class Enemy : GameCharacter
             {
                 PickUp lootPrefab = entry.DropPrefab;
                 PickupDefinition pickupDefinition = entry.PickupDefinition;
-                PickUp loot = Instantiate(lootPrefab, transform.position, Quaternion.identity);
+                Vector3 dropLocation = transform.position + (Vector3)UnityEngine.Random.insideUnitCircle * _lootDropDistance;
+                PickUp loot = Instantiate(lootPrefab, dropLocation, Quaternion.identity, EnemyController?.PickupsParent);
                 loot.PickupDefinition = pickupDefinition;
             }
         }

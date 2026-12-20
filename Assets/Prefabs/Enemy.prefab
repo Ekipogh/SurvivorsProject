@@ -160,6 +160,7 @@ MonoBehaviour:
   LootTable:
   - {fileID: 11400000, guid: 72fafb002761dfa4b9aadc34e2a350cd, type: 2}
   - {fileID: 11400000, guid: 10aca4df27b6fdc4fbb2ea4e3fff7e0a, type: 2}
+  - {fileID: 11400000, guid: 125cabd5842068246bdbe5e85feb551c, type: 2}
 --- !u!50 &3729039037667633205
 Rigidbody2D:
   serializedVersion: 5

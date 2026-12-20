@@ -33,6 +33,25 @@ public class EnemyController : MonoBehaviour
 
     public int GetCompletedBattleCount() => _completedBattleCount;
 
+    [SerializeField] private Transform pickupsParent;
+    internal Transform PickupsParent => pickupsParent;
+
+    internal bool HasPendingPickups
+    {
+        get
+        {
+            if (!pickupsParent)
+                return false;
+
+            foreach (Transform child in pickupsParent)
+            {
+                if (child.gameObject.activeSelf)
+                    return true;
+            }
+            return false;
+        }
+    }
+
     void Awake()
     {
         CacheTilemaps();
@@ -45,6 +64,12 @@ public class EnemyController : MonoBehaviour
         }
 
         _spawnBounds = GetTilemapWorldBounds(_groundMap);
+
+        if (!pickupsParent)
+        {
+            pickupsParent = new GameObject("Battle Pickups").transform;
+            pickupsParent.SetParent(transform, false);
+        }
     }
 
     private void CacheTilemaps()
@@ -94,29 +119,17 @@ public class EnemyController : MonoBehaviour
 
     private IEnumerator SpawnEnemies()
     {
-        while (true)
+        while (_killCount < _requiredKillCount)
         {
             if (_enemies.Count >= MaxEnemies)
             {
                 yield return null; // Wait for the next frame and check again
                 continue;
             }
-            if (_killCount >= _requiredKillCount)
-            {
-                _completedBattleCount++;
-                break; // Exit the loop if the required kill count is reached
-            }
             SpawnEnemy();
             // Wait for the specified spawn interval before spawning the next enemy
             yield return new WaitForSeconds(SpawnInterval);
         }
-        // clear the rest of the enemies in the scene
-        foreach (Enemy enemy in _enemies)
-        {
-            Destroy(enemy.gameObject);
-        }
-        // Notify the GameStageManager that the battle stage is over
-        GameStageManager.Instance.SetGameStage(GameStage.Build);
     }
 
     private void SpawnEnemy()
@@ -222,6 +235,17 @@ public class EnemyController : MonoBehaviour
 
     void Update()
     {
+        GameStageManager stageManager = GameStageManager.Instance;
+        if (!stageManager || stageManager.CurrentGameStage != GameStage.Battle)
+            return;
+
+        if (_killCount >= _requiredKillCount)
+        {
+            _completedBattleCount++;
+            stageManager.SetGameStage(GameStage.PostBattle);
+            return;
+        }
+
         // clear dead enemies from the list
         List<Enemy> deadEnemies = new();
         foreach (Enemy enemy in _enemies)
@@ -265,8 +289,22 @@ public class EnemyController : MonoBehaviour
         // clear the rest of the enemies in the scene
         foreach (Enemy enemy in _enemies)
         {
+            enemy.gameObject.SetActive(false);
             Destroy(enemy.gameObject);
         }
         _enemies.Clear(); // Clear the list of enemies
+        Player.UpdateEnemyList(_enemies);
+    }
+
+    internal void ClearPickups()
+    {
+        if (!pickupsParent)
+            return;
+
+        foreach (Transform child in pickupsParent)
+        {
+            child.gameObject.SetActive(false);
+            Destroy(child.gameObject);
+        }
     }
 }

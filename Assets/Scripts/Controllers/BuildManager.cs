@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 public class BuildManager : MonoBehaviour
 {
@@ -9,6 +10,22 @@ public class BuildManager : MonoBehaviour
     [SerializeField] private Player player;
     [SerializeField] private GameStageManager gameStageManager;
     [SerializeField] private EnemyController enemyController;
+    private int _lootCountdownSeconds;
+
+    public void ShowLootCountdown(int seconds)
+    {
+        if (_lootCountdownSeconds == seconds)
+            return;
+
+        Label countdown = gameUI.GetComponent<UIDocument>()?.rootVisualElement?.Q<Label>("LootCountdown");
+        if (countdown == null)
+            return;
+
+        _lootCountdownSeconds = seconds;
+        countdown.style.display = seconds > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        if (seconds > 0)
+            countdown.text = $"Collect remaining loot · {seconds}s";
+    }
 
     public void EnableBuildingMode(bool enable)
     {

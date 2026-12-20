@@ -1,3 +1,17 @@
+#LootCountdown {
+    display: none;
+    position: absolute;
+    top: 16px;
+    align-self: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: rgba(21, 18, 14, 0.9);
+    color: rgb(255, 235, 169);
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
 #PointsField {
     align-self: flex-start;
     flex-direction: row;

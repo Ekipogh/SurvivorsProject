@@ -9,8 +9,8 @@ public class PickUp : MonoBehaviour
     private ShipBlock _targetBlock;
     private bool _consumed;
 
-    private static bool IsBattle =>
-        GameStageManager.Instance && GameStageManager.Instance.CurrentGameStage == GameStage.Battle;
+    private static bool CanCollectLoot =>
+        GameStageManager.Instance && GameStageManager.Instance.CanCollectLoot;
 
     public PickupDefinition PickupDefinition
     {
@@ -20,7 +20,7 @@ public class PickUp : MonoBehaviour
 
     public bool TryCollect(Player player)
     {
-        if (!IsBattle || !CanCollect(player) || !pickupDefinition.TryApply(player))
+        if (!CanCollectLoot || !CanCollect(player) || !pickupDefinition.TryApply(player))
         {
             return false;
         }
@@ -42,7 +42,7 @@ public class PickUp : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!_targetBlock || !_targetBlock.isActiveAndEnabled || !IsBattle || !CanCollect(_targetBlock.Owner))
+        if (!_targetBlock || !_targetBlock.isActiveAndEnabled || !CanCollectLoot || !CanCollect(_targetBlock.Owner))
         {
             _targetBlock = null;
             return;
@@ -64,7 +64,7 @@ public class PickUp : MonoBehaviour
 
     private void HandleContact(Collider2D other)
     {
-        if (_consumed || !isActiveAndEnabled || !IsBattle)
+        if (_consumed || !isActiveAndEnabled || !CanCollectLoot)
         {
             return;
         }

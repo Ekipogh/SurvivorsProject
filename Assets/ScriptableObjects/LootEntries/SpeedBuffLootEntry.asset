@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c61caea86ede9d14abe7e07d8c7aef01, type: 3}
+  m_Name: SpeedBuffLootEntry
+  m_EditorClassIdentifier: Assembly-CSharp::LootTableEntry
+  PickupDefinition: {fileID: 11400000, guid: 04e21af17aac4aa7b0b3bdeca70f5139, type: 2}
+  DropPrefab: {fileID: 5745575254937362050, guid: 369a5e3f62e83ac47bb2865f21037cd2, type: 3}
+  Chance: 0.05

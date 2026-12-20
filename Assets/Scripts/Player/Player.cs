@@ -105,7 +105,7 @@ public class Player : GameCharacter
     internal bool TryApplyTemporaryBonus(TemporaryBonusPickupDefinition definition)
     {
         GameStageManager stageManager = GameStageManager.Instance;
-        if (!stageManager || stageManager.CurrentGameStage != GameStage.Battle || !definition.CanApply(this))
+        if (!stageManager || !stageManager.CanCollectLoot || !definition.CanApply(this))
         {
             return false;
         }
