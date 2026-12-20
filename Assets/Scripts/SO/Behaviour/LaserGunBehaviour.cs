@@ -48,7 +48,7 @@ public class LaserGunBehaviour : WeaponBehaviour
             weapon.StartCoroutine(FadeBeam(beam));
 
         foreach (Enemy enemy in victims)
-            enemy.TakeDamage(weapon.Stats.DamageModifier);
+            enemy.ChangeHealth(-weapon.Stats.DamageModifier);
     }
 
     private static IEnumerator FadeBeam(SpriteRenderer beam)

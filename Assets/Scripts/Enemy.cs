@@ -81,7 +81,7 @@ public class Enemy : GameCharacter
             if (_damageTimer >= _damageCooldown)
             {
                 // Deal damage to the player
-                Player.TakeDamage(EnemyStatsData.Damage);
+                Player.ChangeHealth(-EnemyStatsData.Damage);
                 _damageTimer = 0f; // Reset the damage timer
             }
         }

@@ -1,5 +1,5 @@
+using Microlight.MicroBar;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public abstract class GameCharacter : MonoBehaviour
 {
@@ -31,17 +31,25 @@ public abstract class GameCharacter : MonoBehaviour
         }
     }
 
-    public virtual void TakeDamage(float damage)
+    /// <summary>Applies a signed health change. Positive values heal and negative values deal damage.</summary>
+    public virtual void ChangeHealth(float amount)
     {
-        Stats.CurrentHealth -= damage;
-        Stats.CurrentHealth = Mathf.Clamp(Stats.CurrentHealth, 0, Stats.MaxHealth); // Ensure health doesn't go below 0 or above max
-        if (Stats.CurrentHealth <= 0)
+        float previousHealth = Stats.CurrentHealth;
+        float currentHealth = Mathf.Clamp(previousHealth + amount, 0f, Stats.MaxHealth);
+        if (currentHealth == previousHealth)
         {
-            Die();
+            return;
         }
+
+        Stats.CurrentHealth = currentHealth;
         if (_healthBar != null)
         {
-            _healthBar.UpdateBar(Stats.CurrentHealth, Microlight.MicroBar.UpdateAnim.Damage); // Update the health bar with damage animation
+            UpdateAnim animation = currentHealth > previousHealth ? UpdateAnim.Heal : UpdateAnim.Damage;
+            _healthBar.UpdateBar(currentHealth, animation);
+        }
+        if (currentHealth == 0f)
+        {
+            Die();
         }
     }
 

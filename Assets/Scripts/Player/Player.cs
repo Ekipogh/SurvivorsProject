@@ -237,5 +237,4 @@ public class Player : GameCharacter
 
         return PlayerStatsData.CurrentPoints >= cost;
     }
-
 }

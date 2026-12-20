@@ -47,7 +47,7 @@ public class RocketProjectile : BattleProjectile
         foreach (Enemy victim in victims)
         {
             if (victim != null && !victim.IsDead())
-                victim.TakeDamage(Damage);
+                victim.ChangeHealth(-Damage);
         }
     }
 }
