@@ -2,5 +2,6 @@ using UnityEngine;
 
 public abstract class PickupDefinition : ScriptableObject
 {
-    public abstract void PickUp(Player player);
+    public virtual bool CanApply(Player player) => true;
+    public abstract bool TryApply(Player player);
 }

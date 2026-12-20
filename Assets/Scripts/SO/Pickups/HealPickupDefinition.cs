@@ -4,8 +4,19 @@ using UnityEngine;
 public class HealPickUpDefinition : PickupDefinition
 {
     public float HealAmount = 10f;
-    public override void PickUp(Player player)
+
+    public override bool CanApply(Player player) =>
+        HealAmount > 0f && player.Stats.CurrentHealth < player.Stats.MaxHealth;
+
+    public override bool TryApply(Player player)
     {
+        if (!CanApply(player))
+        {
+            return false;
+        }
+
+        float previousHealth = player.Stats.CurrentHealth;
         player.ChangeHealth(HealAmount);
+        return player.Stats.CurrentHealth > previousHealth;
     }
 }

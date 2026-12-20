@@ -130,7 +130,7 @@ public class ShipBuilder : MonoBehaviour
         newBlock.transform.localPosition = new Vector3(gridPosition.x, gridPosition.y, 0);
         newBlock.transform.parent = playerBlocksParent;
         ShipBlock shipBlockComponent = newBlock.GetComponent<ShipBlock>();
-        shipBlockComponent.Initialize(gridPosition);
+        shipBlockComponent.Initialize(gridPosition, player);
         shipBlocks.Add(gridPosition, shipBlockComponent);
         if (applyHealthBonus)
         {

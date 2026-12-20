@@ -4,8 +4,9 @@ using UnityEngine;
 public class CoinPickupDefinition : PickupDefinition
 {
     public int CoinValue = 50;
-    public override void PickUp(Player player)
+    public override bool TryApply(Player player)
     {
         player.RewardPoints(CoinValue);
+        return true;
     }
 }

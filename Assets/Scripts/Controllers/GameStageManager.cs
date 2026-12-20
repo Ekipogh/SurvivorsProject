@@ -82,6 +82,11 @@ public class GameStageManager : MonoBehaviour
 
     public void SetGameStage(GameStage newStage)
     {
+        if (CurrentGameStage == GameStage.Battle && newStage != GameStage.Battle && enemyController && enemyController.Player)
+        {
+            enemyController.Player.ClearTemporaryBonuses();
+        }
+
         if (newStage != GameStage.Battle && _battleEffects != null)
         {
             _battleEffects.gameObject.SetActive(false);

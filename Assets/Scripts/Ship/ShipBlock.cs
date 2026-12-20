@@ -5,16 +5,27 @@ public class ShipBlock : MonoBehaviour
 {
     [SerializeField] private float hpBonus = 25f;
     [SerializeField] private Transform weaponMountPoint;
+    [SerializeField] private CircleCollider2D lootAttractionTrigger;
 
     public Vector2Int GridPosition { get; private set; }
     public float HPBonus => hpBonus;
     public Transform WeaponMountPoint => weaponMountPoint;
     public Weapon MountedWeapon { get; private set; }
+    internal Player Owner { get; private set; }
+    internal CircleCollider2D LootAttractionTrigger => lootAttractionTrigger;
 
-    public void Initialize(Vector2Int gridPosition)
+    public void Initialize(Vector2Int gridPosition, Player owner)
     {
         GridPosition = gridPosition;
+        Owner = owner;
+        SetLootAttractionRadius(owner.LootAttractionRadius);
         name = $"ShipBlock_{gridPosition.x}_{gridPosition.y}";
+    }
+
+    internal void SetLootAttractionRadius(float radius)
+    {
+        lootAttractionTrigger.radius = radius;
+        lootAttractionTrigger.enabled = radius > 0f;
     }
 
     public bool HasWeaponMounted => MountedWeapon != null;

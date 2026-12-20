@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Microlight.MicroBar;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class Enemy : GameCharacter
 {
@@ -22,7 +20,9 @@ public class Enemy : GameCharacter
 
     public Transform Sprite;
 
-    public EnemyController EnemyController{ get; set; }
+    public EnemyController EnemyController { get; set; }
+
+    public List<LootTableEntry> LootTable = new();
 
     void Update()
     {
@@ -70,6 +70,7 @@ public class Enemy : GameCharacter
         _isDead = true;
         Player.RewardPoints(EnemyStatsData.PointsValue); // Reward points to the player for defeating this enemy
         EnemyController?.IncrementKillCount(); // Notify the EnemyController that this enemy has been killed
+        DropLoot();
     }
 
     private void DamagePlayer()
@@ -90,5 +91,21 @@ public class Enemy : GameCharacter
     internal bool IsDead()
     {
         return _isDead;
+    }
+
+    private void DropLoot()
+    {
+        foreach (LootTableEntry entry in LootTable)
+        {
+            float rolledChance = UnityEngine.Random.value;
+            float entryChance = entry.Chance;
+            if (rolledChance <= entryChance)
+            {
+                PickUp lootPrefab = entry.DropPrefab;
+                PickupDefinition pickupDefinition = entry.PickupDefinition;
+                PickUp loot = Instantiate(lootPrefab, transform.position, Quaternion.identity);
+                loot.PickupDefinition = pickupDefinition;
+            }
+        }
     }
 }
