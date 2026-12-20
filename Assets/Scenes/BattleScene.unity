@@ -58769,6 +58769,37 @@ MonoBehaviour:
   player: {fileID: 4627736573909668591}
   gameStageManager: {fileID: 2117883917}
   enemyController: {fileID: 1888124744}
+--- !u!1 &946741224
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 946741225}
+  m_Layer: 0
+  m_Name: Pickups
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &946741225
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 946741224}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1.65361, y: -2.44204, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &957120572
 GameObject:
   m_ObjectHideFlags: 0
@@ -62454,6 +62485,7 @@ MonoBehaviour:
   _requiredKillCount: 10
   SpawnRadiusMinimum: 10
   SpawnRadiusMaximum: 15
+  pickupsParent: {fileID: 946741225}
 --- !u!4 &1888124745
 Transform:
   m_ObjectHideFlags: 0
@@ -62545,6 +62577,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ac42f95bd964cb64f89077e5d5ef4b82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameStageManager
+  postBattleDuration: 5
   buildManager: {fileID: 919072756}
   gameOverUI: {fileID: 1805260494}
   enemyController: {fileID: 1888124744}
@@ -62724,3 +62757,4 @@ SceneRoots:
   - {fileID: 820695391}
   - {fileID: 909509541}
   - {fileID: 468891190}
+  - {fileID: 946741225}

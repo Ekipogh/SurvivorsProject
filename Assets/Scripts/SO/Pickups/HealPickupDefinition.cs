@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [CreateAssetMenu (fileName = "HealPickUpDefinition", menuName = "Scriptable Objects/Pickups/HealPickUpDefinition")]
-public class HealPickUpDefinition : PickupDefinition
+public class HealPickupDefinition : PickupDefinition
 {
     public float HealAmount = 10f;
 

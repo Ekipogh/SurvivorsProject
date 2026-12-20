@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SpeedBuffLootEntry
   m_EditorClassIdentifier: Assembly-CSharp::LootTableEntry
   PickupDefinition: {fileID: 11400000, guid: 04e21af17aac4aa7b0b3bdeca70f5139, type: 2}
-  DropPrefab: {fileID: 5745575254937362050, guid: 369a5e3f62e83ac47bb2865f21037cd2, type: 3}
+  DropPrefab: {fileID: 1928723096983480939, guid: e9e6f8d3b8bfddd4bb611ef6dc963acd, type: 3}
   Chance: 0.05

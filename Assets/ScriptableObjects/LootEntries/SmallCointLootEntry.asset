@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SmallCointLootEntry
   m_EditorClassIdentifier: Assembly-CSharp::LootTableEntry
   PickupDefinition: {fileID: 11400000, guid: 8981faa406d041440a67d7e02f142745, type: 2}
-  DropPrefab: {fileID: 5745575254937362050, guid: 658becc540687f1469aa785822671fde, type: 3}
+  DropPrefab: {fileID: 1944335137288424404, guid: c339e35ee0b93814c92fcf6aa9be56ef, type: 3}
   Chance: 1

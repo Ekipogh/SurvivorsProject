@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: SmallHealLootEntry
   m_EditorClassIdentifier: Assembly-CSharp::LootTableEntry
   PickupDefinition: {fileID: 11400000, guid: 8dbc8a2eb6d2017489b9f37c8727b672, type: 2}
-  DropPrefab: {fileID: 5745575254937362050, guid: fb7e257abdead17469de91e10d2038d1, type: 3}
+  DropPrefab: {fileID: 6840137114162906756, guid: 93b993a425ca2ab4f96bc9cbafcbc2a1, type: 3}
   Chance: 0.1
