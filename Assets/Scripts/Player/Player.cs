@@ -10,6 +10,8 @@ public class Player : GameCharacter
 
     private readonly Dictionary<string, float> _speedBonuses = new();
     private readonly Dictionary<string, float> _speedMultipliers = new();
+    private readonly Dictionary<string, (TemporaryBonusPickupDefinition Definition, double ExpiresAt)> _temporaryBonuses = new();
+    private readonly List<string> _expiredTemporaryBonusKeys = new();
 
     private Vector2 _currentVelocity;
     private Vector2 _lookDirection;
@@ -20,6 +22,21 @@ public class Player : GameCharacter
     public PlayerStats PlayerStatsData;
 
     [SerializeField] private Transform blocksParent;
+    [SerializeField, Min(0f)] private float lootAttractionRadius = 1.5f;
+
+    public float LootAttractionRadius => lootAttractionRadius;
+
+    public void SetLootAttractionRadius(float radius)
+    {
+        lootAttractionRadius = Mathf.Max(0f, radius);
+        foreach (Transform child in blocksParent)
+        {
+            if (child.TryGetComponent(out ShipBlock block))
+            {
+                block.SetLootAttractionRadius(lootAttractionRadius);
+            }
+        }
+    }
 
     internal List<Enemy> CurrentEnemies { get; private set; } = new();
 
@@ -75,8 +92,55 @@ public class Player : GameCharacter
 
     void FixedUpdate()
     {
+        ExpireTemporaryBonuses();
         MovePlayer();
         RotatePlayer();
+    }
+
+    private void OnDisable()
+    {
+        ClearTemporaryBonuses();
+    }
+
+    internal bool TryApplyTemporaryBonus(TemporaryBonusPickupDefinition definition)
+    {
+        GameStageManager stageManager = GameStageManager.Instance;
+        if (!stageManager || !stageManager.CanCollectLoot || !definition.CanApply(this))
+        {
+            return false;
+        }
+
+        definition.ApplyModifier(this);
+        _temporaryBonuses[definition.BonusKey] = (definition, Time.timeAsDouble + definition.Duration);
+        return true;
+    }
+
+    private void ExpireTemporaryBonuses()
+    {
+        double now = Time.timeAsDouble;
+        foreach (var bonus in _temporaryBonuses)
+        {
+            if (now >= bonus.Value.ExpiresAt)
+            {
+                bonus.Value.Definition.RemoveModifier(this);
+                _expiredTemporaryBonusKeys.Add(bonus.Key);
+            }
+        }
+
+        foreach (string key in _expiredTemporaryBonusKeys)
+        {
+            _temporaryBonuses.Remove(key);
+        }
+        _expiredTemporaryBonusKeys.Clear();
+    }
+
+    internal void ClearTemporaryBonuses()
+    {
+        foreach (var bonus in _temporaryBonuses.Values)
+        {
+            bonus.Definition.RemoveModifier(this);
+        }
+        _temporaryBonuses.Clear();
     }
 
     private void MovePlayer()
@@ -237,5 +301,4 @@ public class Player : GameCharacter
 
         return PlayerStatsData.CurrentPoints >= cost;
     }
-
 }

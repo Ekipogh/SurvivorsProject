@@ -3,6 +3,7 @@ using UnityEngine;
 public enum GameStage
 {
     Battle,
+    PostBattle,
     Build,
     GameOver
 }
@@ -12,6 +13,10 @@ public class GameStageManager : MonoBehaviour
     public static GameStageManager Instance { get; private set; }
 
     public GameStage CurrentGameStage { get; private set; }
+    public bool CanCollectLoot => CurrentGameStage == GameStage.Battle || CurrentGameStage == GameStage.PostBattle;
+
+    [SerializeField, Min(0f)] private float postBattleDuration = 5f;
+    private double _postBattleEndsAt;
     private Transform _battleEffects;
 
     public Transform BattleEffects
@@ -57,6 +62,21 @@ public class GameStageManager : MonoBehaviour
         SetGameStage(GameStage.Battle);
     }
 
+    private void Update()
+    {
+        if (CurrentGameStage != GameStage.PostBattle)
+            return;
+
+        double remaining = _postBattleEndsAt - Time.timeAsDouble;
+        if (remaining <= 0 || !enemyController.HasPendingPickups)
+        {
+            SetGameStage(GameStage.Build);
+            return;
+        }
+
+        buildManager.ShowLootCountdown(Mathf.CeilToInt((float)remaining));
+    }
+
     private void UpdateObjectsForCurrentStage()
     {
         switch (CurrentGameStage)
@@ -65,9 +85,14 @@ public class GameStageManager : MonoBehaviour
                 buildManager.EnableBuildingMode(false);
                 enemyController.StartBattleStage();
                 break;
-            case GameStage.Build:
-                buildManager.EnableBuildingMode(true);
+            case GameStage.PostBattle:
                 enemyController.StopBattleStage();
+                _postBattleEndsAt = Time.timeAsDouble + postBattleDuration;
+                break;
+            case GameStage.Build:
+                enemyController.StopBattleStage();
+                enemyController.ClearPickups();
+                buildManager.EnableBuildingMode(true);
                 break;
             case GameStage.GameOver:
                 if (gameOverUI != null)
@@ -75,6 +100,7 @@ public class GameStageManager : MonoBehaviour
                     gameOverUI.gameObject.SetActive(true);
                 }
                 enemyController.StopBattleStage();
+                enemyController.ClearPickups();
                 buildManager.EnableBuildingMode(false);
                 break;
         }
@@ -82,6 +108,14 @@ public class GameStageManager : MonoBehaviour
 
     public void SetGameStage(GameStage newStage)
     {
+        if (CurrentGameStage == GameStage.PostBattle && newStage != GameStage.PostBattle)
+            buildManager.ShowLootCountdown(0);
+
+        if ((newStage == GameStage.Build || newStage == GameStage.GameOver) && enemyController.Player)
+        {
+            enemyController.Player.ClearTemporaryBonuses();
+        }
+
         if (newStage != GameStage.Battle && _battleEffects != null)
         {
             _battleEffects.gameObject.SetActive(false);

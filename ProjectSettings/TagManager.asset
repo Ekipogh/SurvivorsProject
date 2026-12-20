@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Enemy
   - CollidableObject
+  - Loot
   layers:
   - Default
   - TransparentFX
@@ -13,8 +14,8 @@ TagManager:
   - Enemy
   - Water
   - UI
-  - 
-  - 
+  - Loot
+  - LootAttraction
   - 
   - 
   - 

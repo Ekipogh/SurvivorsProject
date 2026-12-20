@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Microlight.MicroBar;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class Enemy : GameCharacter
 {
@@ -22,7 +20,11 @@ public class Enemy : GameCharacter
 
     public Transform Sprite;
 
-    public EnemyController EnemyController{ get; set; }
+    public EnemyController EnemyController { get; set; }
+
+    public List<LootTableEntry> LootTable = new();
+
+    private const float _lootDropDistance = 0.5f;
 
     void Update()
     {
@@ -68,8 +70,8 @@ public class Enemy : GameCharacter
     {
         if (_isDead) return; // Prevent multiple death triggers
         _isDead = true;
-        Player.RewardPoints(EnemyStatsData.PointsValue); // Reward points to the player for defeating this enemy
         EnemyController?.IncrementKillCount(); // Notify the EnemyController that this enemy has been killed
+        DropLoot();
     }
 
     private void DamagePlayer()
@@ -81,7 +83,7 @@ public class Enemy : GameCharacter
             if (_damageTimer >= _damageCooldown)
             {
                 // Deal damage to the player
-                Player.TakeDamage(EnemyStatsData.Damage);
+                Player.ChangeHealth(-EnemyStatsData.Damage);
                 _damageTimer = 0f; // Reset the damage timer
             }
         }
@@ -90,5 +92,22 @@ public class Enemy : GameCharacter
     internal bool IsDead()
     {
         return _isDead;
+    }
+
+    private void DropLoot()
+    {
+        foreach (LootTableEntry entry in LootTable)
+        {
+            float rolledChance = UnityEngine.Random.value;
+            float entryChance = entry.Chance;
+            if (rolledChance <= entryChance)
+            {
+                PickUp lootPrefab = entry.DropPrefab;
+                PickupDefinition pickupDefinition = entry.PickupDefinition;
+                Vector3 dropLocation = transform.position + (Vector3)UnityEngine.Random.insideUnitCircle * _lootDropDistance;
+                PickUp loot = Instantiate(lootPrefab, dropLocation, Quaternion.identity, EnemyController?.PickupsParent);
+                loot.PickupDefinition = pickupDefinition;
+            }
+        }
     }
 }

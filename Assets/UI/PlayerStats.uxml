@@ -5,4 +5,5 @@
             <ui:DataBinding property="value" binding-mode="ToTarget"/>
         </Bindings>
     </ui:IntegerField>
+    <ui:Label name="LootCountdown" picking-mode="Ignore"/>
 </ui:UXML>

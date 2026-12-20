@@ -21,7 +21,7 @@ public class Rocket : MonoBehaviour
             {
                 if (hitCollider.CompareTag("Enemy"))
                 {
-                    hitCollider.GetComponent<Enemy>().TakeDamage(50f);
+                    hitCollider.GetComponent<Enemy>().ChangeHealth(-50f);
                 }
             }
         }

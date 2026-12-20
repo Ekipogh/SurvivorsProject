@@ -80,6 +80,7 @@ MonoBehaviour:
   Stats: {fileID: 0}
   PlayerStatsData: {fileID: 0}
   blocksParent: {fileID: 7292759532784264922}
+  lootAttractionRadius: 1.5
 --- !u!50 &1859744606312284623
 Rigidbody2D:
   serializedVersion: 5

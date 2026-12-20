@@ -38,6 +38,6 @@ public class RailgunBehaviour : WeaponBehaviour
         DrawBeam(weapon, origin, endpoint, "Railgun Tracer", tracerSprite, tracerMaterial,
             TracerSpriteWidth, TracerDuration);
         if (target != null)
-            target.TakeDamage(weapon.Stats.DamageModifier);
+            target.ChangeHealth(-weapon.Stats.DamageModifier);
     }
 }
