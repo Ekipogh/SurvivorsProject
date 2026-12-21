@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 public enum ShopItemType
@@ -30,6 +31,13 @@ public class ShopController : MonoBehaviour
     private Button _optionC;
     private Button[] _shopButtons = System.Array.Empty<Button>();
     private VisualElement _boundRoot;
+    private VisualElement _shopPanel;
+    private VisualElement _closeConfirmation;
+    private Button _closeButton;
+    private Button _keepShoppingButton;
+    private Button _confirmCloseButton;
+    private bool _confirmingClose;
+    private int _shopOpenedFrame;
 
     [SerializeField] private BuildManager buildManager;
     [SerializeField] private Player player;
@@ -71,6 +79,15 @@ public class ShopController : MonoBehaviour
         }
 
         BindButtons();
+        // A placement cancel can reopen the shop on the same B press.
+        if (Time.frameCount != _shopOpenedFrame && Gamepad.current?.buttonEast.wasPressedThisFrame == true)
+        {
+            if (_confirmingClose)
+                KeepShopping();
+            else
+                RequestClose();
+        }
+
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
         EnsureShopFocus();
@@ -106,16 +123,27 @@ public class ShopController : MonoBehaviour
         _optionB = root.Q<Button>("ShopOptionB");
         _optionC = root.Q<Button>("ShopOptionC");
         _shopButtons = new Button[] { _optionA, _optionB, _optionC };
+        _shopPanel = root.Q("ShopPanel");
+        _closeConfirmation = root.Q("ShopCloseConfirmation");
+        _closeButton = root.Q<Button>("ShopClose");
+        _keepShoppingButton = root.Q<Button>("ShopKeepShopping");
+        _confirmCloseButton = root.Q<Button>("ShopConfirmClose");
 
-        if (_optionA == null || _optionB == null || _optionC == null)
+        if (_optionA == null || _optionB == null || _optionC == null || _shopPanel == null ||
+            _closeConfirmation == null || _closeButton == null || _keepShoppingButton == null ||
+            _confirmCloseButton == null)
         {
-            Debug.LogWarning("ShopController could not find one or more shop option buttons.");
+            Debug.LogWarning("ShopController could not find one or more shop controls.");
             return;
         }
 
         _optionA.clicked += OnOptionAClicked;
         _optionB.clicked += OnOptionBClicked;
         _optionC.clicked += OnOptionCClicked;
+        _closeButton.clicked += RequestClose;
+        _keepShoppingButton.clicked += KeepShopping;
+        _confirmCloseButton.clicked += ConfirmClose;
+        _shopOpenedFrame = Time.frameCount;
         _boundRoot = root;
         UpdateShopButtonAffordability();
         UpdateShopButtonInfo();
@@ -128,13 +156,54 @@ public class ShopController : MonoBehaviour
         if (_optionA != null) _optionA.clicked -= OnOptionAClicked;
         if (_optionB != null) _optionB.clicked -= OnOptionBClicked;
         if (_optionC != null) _optionC.clicked -= OnOptionCClicked;
+        if (_closeButton != null) _closeButton.clicked -= RequestClose;
+        if (_keepShoppingButton != null) _keepShoppingButton.clicked -= KeepShopping;
+        if (_confirmCloseButton != null) _confirmCloseButton.clicked -= ConfirmClose;
+        if (_confirmingClose)
+        {
+            _closeConfirmation.style.display = DisplayStyle.None;
+            _shopPanel.SetEnabled(true);
+            _confirmingClose = false;
+        }
 
+        _shopPanel = null;
+        _closeConfirmation = null;
+        _closeButton = null;
+        _keepShoppingButton = null;
+        _confirmCloseButton = null;
         _pointsLabel = null;
         _optionA = null;
         _optionB = null;
         _optionC = null;
         _shopButtons = System.Array.Empty<Button>();
         _boundRoot = null;
+    }
+
+    private void RequestClose()
+    {
+        if (_boundRoot == null || _confirmingClose ||
+            GameStageManager.Instance?.CurrentGameStage != GameStage.Build)
+            return;
+
+        _confirmingClose = true;
+        _shopPanel.SetEnabled(false);
+        _closeConfirmation.style.display = DisplayStyle.Flex;
+        _keepShoppingButton.Focus();
+    }
+
+    private void KeepShopping()
+    {
+        _confirmingClose = false;
+        _closeConfirmation.style.display = DisplayStyle.None;
+        _shopPanel.SetEnabled(true);
+        _closeButton.Focus();
+    }
+
+    private void ConfirmClose()
+    {
+        var stageManager = GameStageManager.Instance;
+        if (_confirmingClose && stageManager != null && stageManager.CurrentGameStage == GameStage.Build)
+            stageManager.SetGameStage(GameStage.Battle);
     }
 
     void OnOptionAClicked()
@@ -154,7 +223,7 @@ public class ShopController : MonoBehaviour
 
     void OnShopButtonClicked(int buttonIndex)
     {
-        if (shopItemOptions == null || buttonIndex < 0 || buttonIndex >= shopItemOptions.Length ||
+        if (_confirmingClose || shopItemOptions == null || buttonIndex < 0 || buttonIndex >= shopItemOptions.Length ||
             player == null || !shopItemOptions[buttonIndex].IsPurchasable) return;
         float shopOptionCost = shopItemOptions[buttonIndex].Cost;
         if (!player.CanAfford(shopOptionCost))
@@ -190,7 +259,18 @@ public class ShopController : MonoBehaviour
     private void EnsureShopFocus()
     {
         var focusController = _boundRoot?.focusController;
-        if (focusController == null || shopItemOptions == null)
+        if (focusController == null)
+            return;
+
+        var focusedElement = focusController.focusedElement;
+        if (_confirmingClose)
+        {
+            if (focusedElement != _keepShoppingButton && focusedElement != _confirmCloseButton)
+                _keepShoppingButton.Focus();
+            return;
+        }
+
+        if (focusedElement == _closeButton)
             return;
 
         Button firstAvailable = null;
@@ -205,7 +285,7 @@ public class ShopController : MonoBehaviour
             firstAvailable ??= button;
         }
 
-        firstAvailable?.Focus();
+        (firstAvailable ?? _closeButton).Focus();
     }
 
     private void UpdateShopButtonAffordability()

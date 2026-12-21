@@ -1,7 +1,8 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/USS/ShopUI.uss?fileID=7433441132597879392&amp;guid=8c1a42254c5e4dd4aa4b8e9968853f21&amp;type=3#ShopUI"/>
     <ui:VisualElement name="BuildShop" class="shop-screen">
-        <ui:VisualElement class="shop-panel">
+        <ui:VisualElement name="ShopPanel" class="shop-panel">
+            <ui:Button name="ShopClose" text="X" tooltip="Close shop" class="shop-action shop-close"/>
             <ui:Label text="Shop" name="ShopTitle" class="shop-title"/>
             <ui:Label text="Points: 0" name="ShopPoints" class="shop-points"/>
             <ui:Label text="Choose a base block to expand your ship." name="ShopSubtitle" class="shop-subtitle"/>
@@ -18,6 +19,16 @@
                     <ui:VisualElement class="shop-option-image shop-option-image-block"/>
                     <ui:Label text="Base Block" class="shop-option-label"/>
                 </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="ShopCloseConfirmation" class="shop-confirmation" style="display: none;">
+            <ui:VisualElement class="shop-panel shop-confirmation-panel">
+                <ui:Label text="Close shop?" class="shop-title"/>
+                <ui:Label text="Start the next battle without buying anything." class="shop-subtitle"/>
+                <ui:VisualElement class="shop-options">
+                    <ui:Button name="ShopKeepShopping" text="Keep shopping" class="shop-action"/>
+                    <ui:Button name="ShopConfirmClose" text="Close shop" class="shop-action"/>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>
