@@ -33,7 +33,6 @@ public class BuildManager : MonoBehaviour
         shopController.MakeShopUIVisible(enable);
 
         gameUI.gameObject.SetActive(!enable);
-        player.SetControlEnabled(!enable);
         if (enable)
         {
             shipBuilder.BeginBuildMode();

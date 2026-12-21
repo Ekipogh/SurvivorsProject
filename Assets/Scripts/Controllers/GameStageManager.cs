@@ -123,6 +123,10 @@ public class GameStageManager : MonoBehaviour
             _battleEffects = null;
         }
         CurrentGameStage = newStage;
+        if (enemyController.Player)
+        {
+            enemyController.Player.SetControlEnabled(CanCollectLoot);
+        }
         UpdateObjectsForCurrentStage();
     }
 }
