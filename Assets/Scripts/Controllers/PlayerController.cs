@@ -7,7 +7,7 @@ public class PlayerController : MonoBehaviour
 
     void OnMove(InputValue value)
     {
-        if (Player == null)
+        if (Player == null || GameStageManager.Instance?.CurrentGameStage == GameStage.GameOver)
         {
             return;
         }
@@ -18,7 +18,7 @@ public class PlayerController : MonoBehaviour
 
     void OnRotate(InputValue value)
     {
-        if (Player == null)
+        if (Player == null || GameStageManager.Instance?.CurrentGameStage == GameStage.GameOver)
         {
             return;
         }

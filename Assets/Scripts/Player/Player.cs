@@ -264,6 +264,12 @@ public class Player : GameCharacter
 
     public void SetControlEnabled(bool enabled)
     {
+        if (!enabled)
+        {
+            _moveInput = Vector2.zero;
+            _rotationInput = 0f;
+        }
+
         this.enabled = enabled;
         Rb.simulated = enabled;
     }
