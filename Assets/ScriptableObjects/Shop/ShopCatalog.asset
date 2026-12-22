@@ -22,22 +22,22 @@ MonoBehaviour:
     BaseCost: 300
     MinimumTier: 0
     weaponPrefab: {fileID: 5804245351894625994, guid: e476dbdfaf1950b4fb35192bcc320251, type: 3}
-  - CatalogId: 1
-    DisplayName: Rocketgun
+  - CatalogId: 2
+    DisplayName: Railgun
     WeaponLevel: 2
     BaseCost: 700
     MinimumTier: 1
-    weaponPrefab: {fileID: 7052818648322036675, guid: abc119b6a7a6ca2499d66b72639c8745, type: 3}
-  - CatalogId: 2
-    DisplayName: Railgun
-    WeaponLevel: 3
-    BaseCost: 1300
-    MinimumTier: 2
     weaponPrefab: {fileID: 4622694581752922343, guid: ca1e024b8db9b9b43a947899092eeec6, type: 3}
+  - CatalogId: 1
+    DisplayName: Rocketgun
+    WeaponLevel: 4
+    BaseCost: 1000
+    MinimumTier: 2
+    weaponPrefab: {fileID: 7052818648322036675, guid: abc119b6a7a6ca2499d66b72639c8745, type: 3}
   - CatalogId: 4
     DisplayName: Laser
     WeaponLevel: 5
-    BaseCost: 3000
+    BaseCost: 2400
     MinimumTier: 3
     weaponPrefab: {fileID: 8431632512561078573, guid: cb12dc9190ce8884e995bd4d8ae67492, type: 3}
   upgradeEntries:
@@ -56,7 +56,7 @@ MonoBehaviour:
     AllWeaponLevels: 0
     UpgradeProbability: 0
   - MinimumGameLevel: 4
-    MaximumWeaponLevel: 3
+    MaximumWeaponLevel: 4
     CostMultiplier: 1
     AllWeaponLevels: 0
     UpgradeProbability: 0
