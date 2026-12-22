@@ -203,7 +203,7 @@ public class ShopController : MonoBehaviour
     {
         var stageManager = GameStageManager.Instance;
         if (_confirmingClose && stageManager != null && stageManager.CurrentGameStage == GameStage.Build)
-            stageManager.SetGameStage(GameStage.Battle);
+            stageManager.StartNextBattle();
     }
 
     void OnOptionAClicked()

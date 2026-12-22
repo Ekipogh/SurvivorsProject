@@ -11,7 +11,6 @@ public class EnemyController : MonoBehaviour
     public GameObject MapGrid;
     public int SpawnInterval = 2; // Time interval between spawns in seconds
     public int MaxEnemies = 5; // Maximum number of enemies allowed in the scene
-    private int _killCount = 0; // Count of enemies killed by the player
     [SerializeField] private int _requiredKillCount = 10; // Required kill count to end the battle stage
 
     [SerializeField] private float SpawnRadiusMinimum = 10f;
@@ -36,6 +35,20 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private Transform pickupsParent;
     internal Transform PickupsParent => pickupsParent;
 
+    [SerializeField] private BattleSpawnSchedule spawnSchedule;
+    [SerializeField] private GameStats gameStats;
+    internal GameStats BattleStats { get; private set; }
+    private int _activeCap;
+    private float _activeInterval;
+    private float _activeMinimumRadius;
+    private float _activeMaximumRadius;
+
+    private void OnDestroy()
+    {
+        if (BattleStats != null)
+            Destroy(BattleStats);
+    }
+
     internal bool HasPendingPickups
     {
         get
@@ -54,6 +67,7 @@ public class EnemyController : MonoBehaviour
 
     void Awake()
     {
+        BattleStats = gameStats != null ? Instantiate(gameStats) : ScriptableObject.CreateInstance<GameStats>();
         CacheTilemaps();
 
         if (_groundMap == null)
@@ -119,16 +133,16 @@ public class EnemyController : MonoBehaviour
 
     private IEnumerator SpawnEnemies()
     {
-        while (_killCount < _requiredKillCount)
+        while (BattleStats.EnemyKills < BattleStats.KillsRequired)
         {
-            if (_enemies.Count >= MaxEnemies)
+            if (_enemies.Count >= _activeCap)
             {
                 yield return null; // Wait for the next frame and check again
                 continue;
             }
             SpawnEnemy();
             // Wait for the specified spawn interval before spawning the next enemy
-            yield return new WaitForSeconds(SpawnInterval);
+            yield return new WaitForSeconds(_activeInterval);
         }
     }
 
@@ -162,8 +176,8 @@ public class EnemyController : MonoBehaviour
     private bool TryGetSpawnPosition(out Vector3 spawnPosition)
     {
         Vector2 playerPosition = Player.transform.position;
-        float minRadiusSqr = SpawnRadiusMinimum * SpawnRadiusMinimum;
-        float maxRadiusSqr = SpawnRadiusMaximum * SpawnRadiusMaximum;
+        float minRadiusSqr = _activeMinimumRadius * _activeMinimumRadius;
+        float maxRadiusSqr = _activeMaximumRadius * _activeMaximumRadius;
 
         for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
         {
@@ -239,13 +253,6 @@ public class EnemyController : MonoBehaviour
         if (!stageManager || stageManager.CurrentGameStage != GameStage.Battle)
             return;
 
-        if (_killCount >= _requiredKillCount)
-        {
-            _completedBattleCount++;
-            stageManager.SetGameStage(GameStage.PostBattle);
-            return;
-        }
-
         // clear dead enemies from the list
         List<Enemy> deadEnemies = new();
         foreach (Enemy enemy in _enemies)
@@ -266,12 +273,32 @@ public class EnemyController : MonoBehaviour
 
     public void IncrementKillCount()
     {
-        _killCount++;
+        GameStageManager stageManager = GameStageManager.Instance;
+        if (stageManager == null || stageManager.CurrentGameStage != GameStage.Battle)
+            return;
+
+        BattleStats.EnemyKills++;
+        if (BattleStats.EnemyKills >= BattleStats.KillsRequired)
+        {
+            _completedBattleCount++;
+            stageManager.SetGameStage(GameStage.PostBattle);
+        }
+        else
+        {
+            stageManager.RefreshKillProgress();
+        }
     }
 
     public void StartBattleStage()
     {
-        _killCount = 0; // Reset the kill count at the start of the battle stage
+        BattleSpawnSchedule.BattleSettings settings = spawnSchedule != null
+            ? spawnSchedule.GetSettings(_completedBattleCount)
+            : null;
+        _activeCap = Mathf.Max(1, settings?.MaxEnemies ?? MaxEnemies);
+        _activeInterval = Mathf.Max(0.01f, settings?.SpawnInterval ?? SpawnInterval);
+        _activeMinimumRadius = Mathf.Max(0f, settings?.MinimumRadius ?? SpawnRadiusMinimum);
+        _activeMaximumRadius = Mathf.Max(_activeMinimumRadius, settings?.MaximumRadius ?? SpawnRadiusMaximum);
+        BattleStats.ResetBattle(Mathf.Max(1, settings?.RequiredKills ?? _requiredKillCount));
         if (_spawnCoroutine != null)
         {
             StopCoroutine(_spawnCoroutine); // Stop any existing spawn coroutine

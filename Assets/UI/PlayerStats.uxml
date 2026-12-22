@@ -1,9 +1,42 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/USS/PlayerStats.uss?fileID=7433441132597879392&amp;guid=0acc343d48b684a0c81f1faca69e2115&amp;type=3#PlayerStats"/>
-    <ui:IntegerField label="🪙" value="42" name="PointsField" data-source="project://database/Assets/ScriptableObjects/PlayerStats/PlayerStats.asset?fileID=11400000&amp;guid=9ea9095e7b3b17b41a06a303f5608543&amp;type=2#PlayerStats" data-source-path="CurrentPoints" enabled="true" focusable="false" readonly="true" hide-placeholder-on-focus="false" class="points-field" style="flex-direction: row; flex-wrap: nowrap; align-items: center; height: 36px; justify-content: flex-start; align-self: flex-end; align-content: stretch;">
-        <Bindings>
-            <ui:DataBinding property="value" binding-mode="ToTarget"/>
-        </Bindings>
-    </ui:IntegerField>
-    <ui:Label name="LootCountdown" picking-mode="Ignore"/>
+    <ui:VisualElement name="BattleHud" picking-mode="Ignore">
+        <ui:IntegerField label="🪙" value="42" name="PointsField" data-source="project://database/Assets/ScriptableObjects/PlayerStats/PlayerStats.asset?fileID=11400000&amp;guid=9ea9095e7b3b17b41a06a303f5608543&amp;type=2#PlayerStats" data-source-path="CurrentPoints" enabled="true" focusable="false" readonly="true" hide-placeholder-on-focus="false" class="points-field" style="flex-direction: row; flex-wrap: nowrap; align-items: center; height: 36px; justify-content: flex-start; align-self: flex-end; align-content: stretch;">
+            <Bindings>
+                <ui:DataBinding property="value" binding-mode="ToTarget"/>
+            </Bindings>
+        </ui:IntegerField>
+        <ui:Label name="LootCountdown" picking-mode="Ignore"/>
+        <ui:Label name="KillProgress" picking-mode="Ignore"/>
+    </ui:VisualElement>
+    <ui:VisualElement name="BattleResult">
+        <ui:VisualElement name="ResultCard">
+            <ui:Label name="ResultTitle"/>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Kills"/>
+                <ui:Label name="ResultKills" class="result-value"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Damage dealt"/>
+                <ui:Label name="ResultDamageDealt" class="result-value"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Damage received"/>
+                <ui:Label name="ResultDamageReceived" class="result-value"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Healing done"/>
+                <ui:Label name="ResultHealing" class="result-value"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Points earned"/>
+                <ui:Label name="ResultPoints" class="result-value"/>
+            </ui:VisualElement>
+            <ui:VisualElement class="result-row">
+                <ui:Label text="Battle time"/>
+                <ui:Label name="ResultTime" class="result-value"/>
+            </ui:VisualElement>
+            <ui:Button name="ResultAction"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

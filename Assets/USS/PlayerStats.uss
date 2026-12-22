@@ -101,3 +101,67 @@
     -unity-font-style: bold;
     -unity-text-align: middle-right;
 }
+
+#KillProgress {
+    align-self: flex-end;
+    margin-right: 14px;
+    margin-top: 5px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background-color: rgba(21, 18, 14, 0.9);
+    color: rgb(255, 235, 169);
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+#BattleResult {
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(13, 12, 10, 0.8);
+}
+
+#ResultCard {
+    width: 400px;
+    max-width: 90%;
+    padding: 22px 26px;
+    border-radius: 8px;
+    background-color: rgb(35, 29, 22);
+    color: rgb(255, 235, 169);
+}
+
+#ResultTitle {
+    font-size: 24px;
+    -unity-font-style: bold;
+    margin-bottom: 12px;
+}
+
+.result-row {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 16px;
+}
+
+.result-value {
+    -unity-font-style: bold;
+}
+
+#ResultAction {
+    margin-top: 16px;
+    min-height: 36px;
+    border-radius: 5px;
+    background-color: rgb(238, 195, 106);
+    color: rgb(34, 24, 15);
+    -unity-font-style: bold;
+}
+
+#ResultAction:hover,
+#ResultAction:focus {
+    background-color: rgb(255, 224, 153);
+}

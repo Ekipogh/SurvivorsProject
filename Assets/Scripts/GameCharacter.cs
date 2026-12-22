@@ -34,6 +34,9 @@ public abstract class GameCharacter : MonoBehaviour
     /// <summary>Applies a signed health change. Positive values heal and negative values deal damage.</summary>
     public virtual void ChangeHealth(float amount)
     {
+        if (!gameObject.activeInHierarchy)
+            return;
+
         float previousHealth = Stats.CurrentHealth;
         float currentHealth = Mathf.Clamp(previousHealth + amount, 0f, Stats.MaxHealth);
         if (currentHealth == previousHealth)
@@ -42,6 +45,7 @@ public abstract class GameCharacter : MonoBehaviour
         }
 
         Stats.CurrentHealth = currentHealth;
+        GameStageManager.Instance?.RecordHealthChange(this, currentHealth - previousHealth);
         if (_healthBar != null)
         {
             UpdateAnim animation = currentHealth > previousHealth ? UpdateAnim.Heal : UpdateAnim.Damage;

@@ -62486,6 +62486,8 @@ MonoBehaviour:
   SpawnRadiusMinimum: 10
   SpawnRadiusMaximum: 15
   pickupsParent: {fileID: 946741225}
+  gameStats: {fileID: 11400000, guid: 39334f63b55c5e342adc43794cf9e688, type: 2}
+  spawnSchedule: {fileID: 11400000, guid: 0008a6db02d6439084e1200d3c7a491f, type: 2}
 --- !u!4 &1888124745
 Transform:
   m_ObjectHideFlags: 0

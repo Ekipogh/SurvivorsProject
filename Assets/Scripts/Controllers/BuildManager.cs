@@ -12,19 +12,53 @@ public class BuildManager : MonoBehaviour
     [SerializeField] private EnemyController enemyController;
     private int _lootCountdownSeconds;
 
+    private VisualElement GameUIRoot => gameUI.GetComponent<UIDocument>()?.rootVisualElement;
+
+    public void ShowKillProgress(GameStats stats)
+    {
+        Label progress = GameUIRoot?.Q<Label>("KillProgress");
+        if (progress != null)
+            progress.text = $"☠️ {stats.EnemyKills}/{stats.KillsRequired}";
+    }
+
+    public bool ShowBattleSummary(GameStats stats, bool defeated, Action action)
+    {
+        VisualElement root = GameUIRoot;
+        VisualElement summary = root?.Q("BattleResult");
+        if (summary == null)
+            return false;
+
+        root.Q("BattleHud").style.display = DisplayStyle.None;
+        root.Q<Label>("ResultTitle").text = defeated ? "Game Over — Run Totals" : "Battle Complete";
+        root.Q<Label>("ResultKills").text = defeated ? stats.EnemyKills.ToString() : $"{stats.EnemyKills}/{stats.KillsRequired}";
+        root.Q<Label>("ResultDamageDealt").text = stats.DamageDealt.ToString("0.##");
+        root.Q<Label>("ResultDamageReceived").text = stats.DamageReceived.ToString("0.##");
+        root.Q<Label>("ResultHealing").text = stats.HealingDone.ToString("0.##");
+        root.Q<Label>("ResultPoints").text = stats.PointsEarned.ToString("0.##");
+        TimeSpan elapsed = TimeSpan.FromSeconds(stats.BattleTime);
+        root.Q<Label>("ResultTime").text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00}";
+
+        Button button = root.Q<Button>("ResultAction");
+        button.text = defeated ? "Retry" : "Continue to Shop";
+        button.clicked += action;
+        summary.style.display = DisplayStyle.Flex;
+        button.schedule.Execute(button.Focus);
+        return true;
+    }
+
     public void ShowLootCountdown(int seconds)
     {
         if (_lootCountdownSeconds == seconds)
             return;
 
-        Label countdown = gameUI.GetComponent<UIDocument>()?.rootVisualElement?.Q<Label>("LootCountdown");
+        Label countdown = GameUIRoot?.Q<Label>("LootCountdown");
         if (countdown == null)
             return;
 
         _lootCountdownSeconds = seconds;
         countdown.style.display = seconds > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         if (seconds > 0)
-            countdown.text = $"Collect remaining loot · {seconds}s";
+            countdown.text = $"Collect remaining loot Â· {seconds}s";
     }
 
     public void EnableBuildingMode(bool enable)
@@ -74,7 +108,7 @@ public class BuildManager : MonoBehaviour
 
     public void OnItemPlaced()
     {
-        gameStageManager.SetGameStage(GameStage.Battle);
+        gameStageManager.StartNextBattle();
     }
 
     public void CancelCurrentPurchase()

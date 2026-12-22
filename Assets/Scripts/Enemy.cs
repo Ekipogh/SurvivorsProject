@@ -70,8 +70,8 @@ public class Enemy : GameCharacter
     {
         if (_isDead) return; // Prevent multiple death triggers
         _isDead = true;
-        EnemyController?.IncrementKillCount(); // Notify the EnemyController that this enemy has been killed
         DropLoot();
+        EnemyController?.IncrementKillCount();
     }
 
     private void DamagePlayer()
