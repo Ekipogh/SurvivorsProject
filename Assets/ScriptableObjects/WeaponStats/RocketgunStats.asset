@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7eb104333702b8a4e8bb56272824da8c, type: 3}
   m_Name: RocketgunStats
   m_EditorClassIdentifier: Assembly-CSharp::WeaponStats
-  DamageModifier: 30
+  DamageModifier: 10
   RotationSpeed: 50
   Range: 5
   AttackAngle: 45
@@ -20,3 +20,4 @@ MonoBehaviour:
   CooldownTime: 1
   ProjectileSpeed: 5
   AoeRadius: 5
+  MaxPenetrations: -1
