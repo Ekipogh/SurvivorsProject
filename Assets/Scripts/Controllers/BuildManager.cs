@@ -58,7 +58,7 @@ public class BuildManager : MonoBehaviour
         _lootCountdownSeconds = seconds;
         countdown.style.display = seconds > 0 ? DisplayStyle.Flex : DisplayStyle.None;
         if (seconds > 0)
-            countdown.text = $"Collect remaining loot Â· {seconds}s";
+            countdown.text = $"Collect remaining loot · {seconds}s";
     }
 
     public void EnableBuildingMode(bool enable)

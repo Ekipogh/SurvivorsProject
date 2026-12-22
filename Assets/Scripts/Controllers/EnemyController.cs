@@ -283,10 +283,7 @@ public class EnemyController : MonoBehaviour
             _completedBattleCount++;
             stageManager.SetGameStage(GameStage.PostBattle);
         }
-        else
-        {
-            stageManager.RefreshKillProgress();
-        }
+        stageManager.RefreshKillProgress();
     }
 
     public void StartBattleStage()
