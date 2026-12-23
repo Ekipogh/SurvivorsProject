@@ -19,5 +19,5 @@ MonoBehaviour:
   AimTolerance: 6
   CooldownTime: 1
   ProjectileSpeed: 5
-  AoeRadius: 5
+  AoeRadius: 3
   MaxPenetrations: -1
