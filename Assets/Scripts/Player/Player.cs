@@ -243,6 +243,7 @@ public class Player : GameCharacter
     public void RewardPoints(float points)
     {
         PlayerStatsData.CurrentPoints += points;
+        GameStageManager.Instance?.RecordPoints(this, points);
     }
 
     public bool TrySpendPoints(float points)

@@ -1,15 +1,22 @@
+using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 public enum GameStage
 {
     Battle,
     PostBattle,
     Build,
-    GameOver
+    GameOver,
+    BattleSummary,
+    Victory
 }
 
 public class GameStageManager : MonoBehaviour
 {
+    private const int BattlesToWin = 20;
+
     public static GameStageManager Instance { get; private set; }
 
     public GameStage CurrentGameStage { get; private set; }
@@ -17,6 +24,11 @@ public class GameStageManager : MonoBehaviour
 
     [SerializeField, Min(0f)] private float postBattleDuration = 5f;
     private double _postBattleEndsAt;
+    private double _battleStartedAt;
+    private bool _stageInitialized;
+    private bool _retryInProgress;
+    private bool _battleAddedToRun;
+    private GameStats _runStats;
     private Transform _battleEffects;
 
     public Transform BattleEffects
@@ -45,10 +57,14 @@ public class GameStageManager : MonoBehaviour
         }
 
         Instance = this;
+        _runStats = ScriptableObject.CreateInstance<GameStats>();
     }
 
     private void OnDestroy()
     {
+        if (_runStats != null)
+            Destroy(_runStats);
+
         if (Instance == this)
         {
             Instance = null;
@@ -70,7 +86,9 @@ public class GameStageManager : MonoBehaviour
         double remaining = _postBattleEndsAt - Time.timeAsDouble;
         if (remaining <= 0 || !enemyController.HasPendingPickups)
         {
-            SetGameStage(GameStage.Build);
+            SetGameStage(enemyController.GetCompletedBattleCount() >= BattlesToWin
+                ? GameStage.Victory
+                : GameStage.BattleSummary);
             return;
         }
 
@@ -83,7 +101,11 @@ public class GameStageManager : MonoBehaviour
         {
             case GameStage.Battle:
                 buildManager.EnableBuildingMode(false);
+                _battleAddedToRun = false;
+                _battleStartedAt = Time.timeAsDouble;
                 enemyController.StartBattleStage();
+                RefreshKillProgress();
+                RefreshBattleNumber();
                 break;
             case GameStage.PostBattle:
                 enemyController.StopBattleStage();
@@ -94,24 +116,48 @@ public class GameStageManager : MonoBehaviour
                 enemyController.ClearPickups();
                 buildManager.EnableBuildingMode(true);
                 break;
+            case GameStage.BattleSummary:
             case GameStage.GameOver:
-                if (gameOverUI != null)
-                {
-                    gameOverUI.gameObject.SetActive(true);
-                }
+            case GameStage.Victory:
+                bool runEnded = CurrentGameStage != GameStage.BattleSummary;
                 enemyController.StopBattleStage();
                 enemyController.ClearPickups();
                 buildManager.EnableBuildingMode(false);
+                Action action = runEnded ? RestartRun : ContinueToShop;
+                GameStats battleStats = enemyController.BattleStats;
+                if (!_battleAddedToRun)
+                {
+                    _runStats.AddBattle(battleStats);
+                    _battleAddedToRun = true;
+                }
+                if (!buildManager.ShowBattleSummary(runEnded ? _runStats : battleStats, CurrentGameStage, action))
+                {
+                    if (CurrentGameStage == GameStage.GameOver && gameOverUI != null)
+                        gameOverUI.gameObject.SetActive(true);
+                    else if (!runEnded)
+                        ContinueToShop();
+                }
                 break;
         }
     }
 
+    private void RefreshBattleNumber()
+    {
+        buildManager.ShowBattleNumber(enemyController.BattleStats);
+    }
+
     public void SetGameStage(GameStage newStage)
     {
+        if (_stageInitialized && (CurrentGameStage == newStage || CurrentGameStage == GameStage.Victory))
+            return;
+
+        if (_stageInitialized && CurrentGameStage == GameStage.Battle)
+            enemyController.BattleStats.BattleTime = (float)(Time.timeAsDouble - _battleStartedAt);
+
         if (CurrentGameStage == GameStage.PostBattle && newStage != GameStage.PostBattle)
             buildManager.ShowLootCountdown(0);
 
-        if ((newStage == GameStage.Build || newStage == GameStage.GameOver) && enemyController.Player)
+        if ((newStage is GameStage.BattleSummary or GameStage.GameOver or GameStage.Victory) && enemyController.Player)
         {
             enemyController.Player.ClearTemporaryBonuses();
         }
@@ -123,10 +169,63 @@ public class GameStageManager : MonoBehaviour
             _battleEffects = null;
         }
         CurrentGameStage = newStage;
+        _stageInitialized = true;
         if (enemyController.Player)
         {
             enemyController.Player.SetControlEnabled(CanCollectLoot);
         }
         UpdateObjectsForCurrentStage();
+    }
+
+    public void StartNextBattle()
+    {
+        if (CurrentGameStage == GameStage.Build)
+            SetGameStage(GameStage.Battle);
+    }
+
+    internal void RefreshKillProgress()
+    {
+        buildManager.ShowKillProgress(enemyController.BattleStats);
+    }
+
+    internal void RecordHealthChange(GameCharacter character, float change)
+    {
+        if (!_stageInitialized || !CanCollectLoot)
+            return;
+
+        GameStats stats = enemyController.BattleStats;
+        if (character == enemyController.Player)
+        {
+            if (change > 0f)
+                stats.HealingDone += change;
+            else if (CurrentGameStage == GameStage.Battle)
+                stats.DamageReceived -= change;
+        }
+        else if (CurrentGameStage == GameStage.Battle && change < 0f &&
+                 character is Enemy enemy && enemy.EnemyController == enemyController)
+        {
+            stats.DamageDealt -= change;
+        }
+    }
+
+    internal void RecordPoints(Player player, float points)
+    {
+        if (_stageInitialized && CanCollectLoot && player == enemyController.Player && points > 0f)
+            enemyController.BattleStats.PointsEarned += points;
+    }
+
+    private void ContinueToShop()
+    {
+        if (CurrentGameStage == GameStage.BattleSummary)
+            SetGameStage(GameStage.Build);
+    }
+
+    private void RestartRun()
+    {
+        if (CurrentGameStage is not (GameStage.GameOver or GameStage.Victory) || _retryInProgress)
+            return;
+
+        _retryInProgress = true;
+        SceneManager.LoadScene(gameObject.scene.buildIndex);
     }
 }

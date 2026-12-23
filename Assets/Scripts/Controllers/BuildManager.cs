@@ -12,12 +12,58 @@ public class BuildManager : MonoBehaviour
     [SerializeField] private EnemyController enemyController;
     private int _lootCountdownSeconds;
 
+    private VisualElement GameUIRoot => gameUI.GetComponent<UIDocument>()?.rootVisualElement;
+
+    public void ShowKillProgress(GameStats stats)
+    {
+        Label progress = GameUIRoot?.Q<Label>("KillProgress");
+        if (progress != null)
+            progress.text = $"☠️ {stats.EnemyKills}/{stats.KillsRequired}";
+    }
+
+    public bool ShowBattleSummary(GameStats stats, GameStage resultStage, Action action)
+    {
+        VisualElement root = GameUIRoot;
+        VisualElement summary = root?.Q("BattleResult");
+        if (summary == null)
+            return false;
+
+        root.Q("BattleHud").style.display = DisplayStyle.None;
+        root.Q<Label>("ResultTitle").text = resultStage switch
+        {
+            GameStage.Victory => "Victory — Run Totals",
+            GameStage.GameOver => "Game Over — Run Totals",
+            _ => "Battle Complete"
+        };
+        root.Q<Label>("ResultKills").text = resultStage == GameStage.BattleSummary
+            ? $"{stats.EnemyKills}/{stats.KillsRequired}"
+            : stats.EnemyKills.ToString();
+        root.Q<Label>("ResultDamageDealt").text = stats.DamageDealt.ToString("0.##");
+        root.Q<Label>("ResultDamageReceived").text = stats.DamageReceived.ToString("0.##");
+        root.Q<Label>("ResultHealing").text = stats.HealingDone.ToString("0.##");
+        root.Q<Label>("ResultPoints").text = stats.PointsEarned.ToString("0.##");
+        TimeSpan elapsed = TimeSpan.FromSeconds(stats.BattleTime);
+        root.Q<Label>("ResultTime").text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00}";
+
+        Button button = root.Q<Button>("ResultAction");
+        button.text = resultStage switch
+        {
+            GameStage.Victory => "Play Again",
+            GameStage.GameOver => "Retry",
+            _ => "Continue to Shop"
+        };
+        button.clicked += action;
+        summary.style.display = DisplayStyle.Flex;
+        button.schedule.Execute(button.Focus);
+        return true;
+    }
+
     public void ShowLootCountdown(int seconds)
     {
         if (_lootCountdownSeconds == seconds)
             return;
 
-        Label countdown = gameUI.GetComponent<UIDocument>()?.rootVisualElement?.Q<Label>("LootCountdown");
+        Label countdown = GameUIRoot?.Q<Label>("LootCountdown");
         if (countdown == null)
             return;
 
@@ -74,7 +120,7 @@ public class BuildManager : MonoBehaviour
 
     public void OnItemPlaced()
     {
-        gameStageManager.SetGameStage(GameStage.Battle);
+        gameStageManager.StartNextBattle();
     }
 
     public void CancelCurrentPurchase()
@@ -86,5 +132,14 @@ public class BuildManager : MonoBehaviour
     internal int GetFreeWeaponMountCount()
     {
         return shipBuilder.FreeWeaponMountCount();
+    }
+
+    internal void ShowBattleNumber(GameStats gameStats)
+    {
+        Label battleNumber = GameUIRoot?.Q<Label>("BattleNumber");
+        if (battleNumber != null)
+        {
+            battleNumber.text = $"Battle #{gameStats.GameLevel + 1}";
+        }
     }
 }
