@@ -14,7 +14,7 @@ public class GameStats : ScriptableObject
 
     public void AddBattle(GameStats battle)
     {
-        GameLevel += battle.GameLevel;
+        GameLevel = battle.GameLevel;
         EnemyKills += battle.EnemyKills;
         BattleTime += battle.BattleTime;
         DamageDealt += battle.DamageDealt;
@@ -23,9 +23,9 @@ public class GameStats : ScriptableObject
         PointsEarned += battle.PointsEarned;
     }
 
-    public void ResetBattle(int requiredKills)
+    public void ResetBattle(int gameLevel, int requiredKills)
     {
-        GameLevel = 0;
+        GameLevel = gameLevel;
         EnemyKills = 0;
         KillsRequired = requiredKills;
         BattleTime = 0;

@@ -295,7 +295,7 @@ public class EnemyController : MonoBehaviour
         _activeInterval = Mathf.Max(0.01f, settings?.SpawnInterval ?? SpawnInterval);
         _activeMinimumRadius = Mathf.Max(0f, settings?.MinimumRadius ?? SpawnRadiusMinimum);
         _activeMaximumRadius = Mathf.Max(_activeMinimumRadius, settings?.MaximumRadius ?? SpawnRadiusMaximum);
-        BattleStats.ResetBattle(Mathf.Max(1, settings?.RequiredKills ?? _requiredKillCount));
+        BattleStats.ResetBattle(_completedBattleCount, Mathf.Max(1, settings?.RequiredKills ?? _requiredKillCount));
         if (_spawnCoroutine != null)
         {
             StopCoroutine(_spawnCoroutine); // Stop any existing spawn coroutine

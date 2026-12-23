@@ -99,7 +99,6 @@ public class GameStageManager : MonoBehaviour
                 _battleAddedToRun = false;
                 _battleStartedAt = Time.timeAsDouble;
                 enemyController.StartBattleStage();
-                buildManager.ShowBattleNumber(enemyController.GetCompletedBattleCount() + 1);
                 RefreshKillProgress();
                 RefreshBattleNumber();
                 break;

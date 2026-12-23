@@ -14,13 +14,6 @@ public class BuildManager : MonoBehaviour
 
     private VisualElement GameUIRoot => gameUI.GetComponent<UIDocument>()?.rootVisualElement;
 
-    public void ShowBattleNumber(int battleNumber)
-    {
-        Label label = GameUIRoot?.Q<Label>("BattleNumber");
-        if (label != null)
-            label.text = $"Battle {battleNumber}";
-    }
-
     public void ShowKillProgress(GameStats stats)
     {
         Label progress = GameUIRoot?.Q<Label>("KillProgress");
