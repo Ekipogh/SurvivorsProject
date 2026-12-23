@@ -3,10 +3,10 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "GameStats", menuName = "Scriptable Objects/GameStats")]
 public class GameStats : ScriptableObject
 {
+    public int GameLevel;
     public int EnemyKills;
     public int KillsRequired;
     public float BattleTime;
-    [UnityEngine.Serialization.FormerlySerializedAs("DamageDelt")]
     public float DamageDealt;
     public float DamageReceived;
     public float HealingDone;
@@ -14,6 +14,7 @@ public class GameStats : ScriptableObject
 
     public void AddBattle(GameStats battle)
     {
+        GameLevel += battle.GameLevel;
         EnemyKills += battle.EnemyKills;
         BattleTime += battle.BattleTime;
         DamageDealt += battle.DamageDealt;
@@ -24,6 +25,7 @@ public class GameStats : ScriptableObject
 
     public void ResetBattle(int requiredKills)
     {
+        GameLevel = 0;
         EnemyKills = 0;
         KillsRequired = requiredKills;
         BattleTime = 0;

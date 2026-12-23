@@ -1,5 +1,7 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 public enum GameStage
 {
@@ -97,7 +99,9 @@ public class GameStageManager : MonoBehaviour
                 _battleAddedToRun = false;
                 _battleStartedAt = Time.timeAsDouble;
                 enemyController.StartBattleStage();
+                buildManager.ShowBattleNumber(enemyController.GetCompletedBattleCount() + 1);
                 RefreshKillProgress();
+                RefreshBattleNumber();
                 break;
             case GameStage.PostBattle:
                 enemyController.StopBattleStage();
@@ -130,6 +134,11 @@ public class GameStageManager : MonoBehaviour
                 }
                 break;
         }
+    }
+
+    private void RefreshBattleNumber()
+    {
+        buildManager.ShowBattleNumber(enemyController.BattleStats);
     }
 
     public void SetGameStage(GameStage newStage)

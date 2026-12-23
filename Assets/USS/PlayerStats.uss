@@ -102,6 +102,7 @@
     -unity-text-align: middle-right;
 }
 
+#BattleNumber,
 #KillProgress {
     align-self: flex-end;
     margin-right: 14px;

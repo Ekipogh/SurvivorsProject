@@ -7,6 +7,7 @@
             </Bindings>
         </ui:IntegerField>
         <ui:Label name="LootCountdown" picking-mode="Ignore"/>
+        <ui:Label name="BattleNumber" picking-mode="Ignore"/>
         <ui:Label name="KillProgress" picking-mode="Ignore"/>
     </ui:VisualElement>
     <ui:VisualElement name="BattleResult">
