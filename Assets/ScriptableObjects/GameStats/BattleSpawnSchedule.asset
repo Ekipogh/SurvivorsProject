@@ -18,3 +18,98 @@ MonoBehaviour:
     SpawnInterval: 2
     MinimumRadius: 10
     MaximumRadius: 15
+  - RequiredKills: 11
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 12
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 13
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 14
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 15
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 16
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 17
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 18
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 19
+    MaxEnemies: 5
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 20
+    MaxEnemies: 6
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 20
+    MaxEnemies: 6
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 21
+    MaxEnemies: 6
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 21
+    MaxEnemies: 7
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 22
+    MaxEnemies: 7
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 22
+    MaxEnemies: 8
+    SpawnInterval: 2
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 23
+    MaxEnemies: 8
+    SpawnInterval: 1
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 23
+    MaxEnemies: 9
+    SpawnInterval: 1
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 24
+    MaxEnemies: 9
+    SpawnInterval: 1
+    MinimumRadius: 10
+    MaximumRadius: 15
+  - RequiredKills: 25
+    MaxEnemies: 10
+    SpawnInterval: 0.5
+    MinimumRadius: 10
+    MaximumRadius: 15
