@@ -21,7 +21,7 @@ public class BuildManager : MonoBehaviour
             progress.text = $"☠️ {stats.EnemyKills}/{stats.KillsRequired}";
     }
 
-    public bool ShowBattleSummary(GameStats stats, bool defeated, Action action)
+    public bool ShowBattleSummary(GameStats stats, GameStage resultStage, Action action)
     {
         VisualElement root = GameUIRoot;
         VisualElement summary = root?.Q("BattleResult");
@@ -29,8 +29,15 @@ public class BuildManager : MonoBehaviour
             return false;
 
         root.Q("BattleHud").style.display = DisplayStyle.None;
-        root.Q<Label>("ResultTitle").text = defeated ? "Game Over — Run Totals" : "Battle Complete";
-        root.Q<Label>("ResultKills").text = defeated ? stats.EnemyKills.ToString() : $"{stats.EnemyKills}/{stats.KillsRequired}";
+        root.Q<Label>("ResultTitle").text = resultStage switch
+        {
+            GameStage.Victory => "Victory — Run Totals",
+            GameStage.GameOver => "Game Over — Run Totals",
+            _ => "Battle Complete"
+        };
+        root.Q<Label>("ResultKills").text = resultStage == GameStage.BattleSummary
+            ? $"{stats.EnemyKills}/{stats.KillsRequired}"
+            : stats.EnemyKills.ToString();
         root.Q<Label>("ResultDamageDealt").text = stats.DamageDealt.ToString("0.##");
         root.Q<Label>("ResultDamageReceived").text = stats.DamageReceived.ToString("0.##");
         root.Q<Label>("ResultHealing").text = stats.HealingDone.ToString("0.##");
@@ -39,7 +46,12 @@ public class BuildManager : MonoBehaviour
         root.Q<Label>("ResultTime").text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:00}";
 
         Button button = root.Q<Button>("ResultAction");
-        button.text = defeated ? "Retry" : "Continue to Shop";
+        button.text = resultStage switch
+        {
+            GameStage.Victory => "Play Again",
+            GameStage.GameOver => "Retry",
+            _ => "Continue to Shop"
+        };
         button.clicked += action;
         summary.style.display = DisplayStyle.Flex;
         button.schedule.Execute(button.Focus);

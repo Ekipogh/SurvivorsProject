@@ -9,11 +9,14 @@ public enum GameStage
     PostBattle,
     Build,
     GameOver,
-    BattleSummary
+    BattleSummary,
+    Victory
 }
 
 public class GameStageManager : MonoBehaviour
 {
+    private const int BattlesToWin = 20;
+
     public static GameStageManager Instance { get; private set; }
 
     public GameStage CurrentGameStage { get; private set; }
@@ -83,7 +86,9 @@ public class GameStageManager : MonoBehaviour
         double remaining = _postBattleEndsAt - Time.timeAsDouble;
         if (remaining <= 0 || !enemyController.HasPendingPickups)
         {
-            SetGameStage(GameStage.BattleSummary);
+            SetGameStage(enemyController.GetCompletedBattleCount() >= BattlesToWin
+                ? GameStage.Victory
+                : GameStage.BattleSummary);
             return;
         }
 
@@ -113,22 +118,23 @@ public class GameStageManager : MonoBehaviour
                 break;
             case GameStage.BattleSummary:
             case GameStage.GameOver:
-                bool defeated = CurrentGameStage == GameStage.GameOver;
+            case GameStage.Victory:
+                bool runEnded = CurrentGameStage != GameStage.BattleSummary;
                 enemyController.StopBattleStage();
                 enemyController.ClearPickups();
                 buildManager.EnableBuildingMode(false);
-                System.Action action = defeated ? Retry : ContinueToShop;
+                Action action = runEnded ? RestartRun : ContinueToShop;
                 GameStats battleStats = enemyController.BattleStats;
                 if (!_battleAddedToRun)
                 {
                     _runStats.AddBattle(battleStats);
                     _battleAddedToRun = true;
                 }
-                if (!buildManager.ShowBattleSummary(defeated ? _runStats : battleStats, defeated, action))
+                if (!buildManager.ShowBattleSummary(runEnded ? _runStats : battleStats, CurrentGameStage, action))
                 {
-                    if (defeated && gameOverUI != null)
+                    if (CurrentGameStage == GameStage.GameOver && gameOverUI != null)
                         gameOverUI.gameObject.SetActive(true);
-                    else if (!defeated)
+                    else if (!runEnded)
                         ContinueToShop();
                 }
                 break;
@@ -142,7 +148,7 @@ public class GameStageManager : MonoBehaviour
 
     public void SetGameStage(GameStage newStage)
     {
-        if (_stageInitialized && CurrentGameStage == newStage)
+        if (_stageInitialized && (CurrentGameStage == newStage || CurrentGameStage == GameStage.Victory))
             return;
 
         if (_stageInitialized && CurrentGameStage == GameStage.Battle)
@@ -151,7 +157,7 @@ public class GameStageManager : MonoBehaviour
         if (CurrentGameStage == GameStage.PostBattle && newStage != GameStage.PostBattle)
             buildManager.ShowLootCountdown(0);
 
-        if ((newStage == GameStage.BattleSummary || newStage == GameStage.GameOver) && enemyController.Player)
+        if ((newStage is GameStage.BattleSummary or GameStage.GameOver or GameStage.Victory) && enemyController.Player)
         {
             enemyController.Player.ClearTemporaryBonuses();
         }
@@ -214,9 +220,9 @@ public class GameStageManager : MonoBehaviour
             SetGameStage(GameStage.Build);
     }
 
-    private void Retry()
+    private void RestartRun()
     {
-        if (CurrentGameStage != GameStage.GameOver || _retryInProgress)
+        if (CurrentGameStage is not (GameStage.GameOver or GameStage.Victory) || _retryInProgress)
             return;
 
         _retryInProgress = true;
